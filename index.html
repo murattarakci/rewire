@@ -7,7 +7,7 @@
 <meta name="description" content="Unbundle a process into tasks, find its binding constraints, rebundle it, then state what your rewire is not, but is.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rewire Your Process | IMD">
-<meta property="og:description" content="Our process is not ___, but ___.">
+<meta property="og:description" content="Our ___ process is not ___, but ___.">
 <meta property="og:url" content="https://murattarakci.github.io/rewire/">
 <meta property="og:image" content="https://murattarakci.github.io/rewire/assets/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -188,7 +188,7 @@
   <section class="screen" id="screen-0">
     <h1 class="q">What process are you rewiring?</h1>
     <p class="hint">One process, one table. Pick something with a clear trigger and a clear end that runs at least weekly.</p>
-    <input class="name-input" id="processName" placeholder="e.g. Customer onboarding, from signed contract to first invoice" spellcheck="true">
+    <input class="name-input" id="processName" placeholder="e.g. Customer service, from first contact to resolved case" spellcheck="true">
   </section>
 
   <section class="screen" id="screen-1" hidden>
@@ -252,7 +252,9 @@
         </div>
         <div class="stmt-wrap">
           <p class="stmt" id="statement">
-            <span contenteditable="true" spellcheck="true" id="stmtOpen" data-auto="1">Our process is not</span>
+            <span contenteditable="true" spellcheck="true">Our</span>
+            <span class="blank" contenteditable="true" spellcheck="true" id="stmtProc" data-auto="1" data-ph="customer service"></span>
+            <span contenteditable="true" spellcheck="true">process is not</span>
             <span class="blank" contenteditable="true" spellcheck="true" data-field="rewire_not" data-ph="automating the chat"></span><span contenteditable="true" spellcheck="true">, but</span>
             <span class="blank" contenteditable="true" spellcheck="true" data-field="rewire_but" data-ph="caring for our customers well"></span><span contenteditable="true" spellcheck="true">.</span>
           </p>
@@ -595,27 +597,39 @@ document.getElementById("mergeGo").addEventListener("click", ()=>{
 
 /* ================= OUTCOME (screen 4) ================= */
 function lowerFirst(t){ return t ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
-function openPhrase(){
-  const n = S.processName.trim();
-  return n ? "Our " + lowerFirst(n) + " process is not" : "Our process is not";
+// "Customer onboarding, from signed contract to first invoice" -> "customer onboarding";
+// "Hiring process" -> "hiring", so the sentence never reads "process process"
+function shortProcess(n){
+  n = (n || "").split(/,|;|:|\(|\s[-\u2013\u2014]\s/)[0].trim().replace(/\s+process$/i, "").trim();
+  return lowerFirst(n);
 }
 function renderOutcome(){
   document.getElementById("cardProcess").textContent = S.processName || "";
-  const openEl = document.getElementById("stmtOpen");
-  if (openEl.dataset.auto === "1") openEl.textContent = openPhrase();
+  const procEl = document.getElementById("stmtProc");
+  if (procEl.dataset.auto === "1") procEl.textContent = shortProcess(S.processName);
 }
-document.getElementById("stmtOpen").addEventListener("input", (e)=>{ e.target.dataset.auto = "0"; });
-document.querySelectorAll("#statement .blank, .oval").forEach((el)=>{
+document.getElementById("stmtProc").addEventListener("input", (e)=>{ e.target.dataset.auto = e.target.textContent.trim() ? "0" : "1"; });
+document.getElementById("stmtProc").addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+document.querySelectorAll("#statement .blank[data-field], .oval").forEach((el)=>{
   el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.trim(); scheduleSave(); });
   el.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); el.blur(); } });
 });
 
+// walk the spans so the text brief says exactly what the card says
+function statementText(){
+  const parts = [];
+  document.querySelectorAll("#statement > span").forEach((el)=>{
+    const t = el.textContent.trim();
+    parts.push(el.classList.contains("blank") ? (t || "____") : t);
+  });
+  return parts.join(" ").replace(/\s+([,.])/g, "$1");
+}
 function briefText(){
   const linked = (c)=> c.taskIds.map((id)=>{ const t=S.tasks.find((x)=>x.id===id); return t?t.label:null; }).filter(Boolean).join(", ");
   return [
     "REWIRE BRIEF" + (S.processName ? ": " + S.processName : ""),
     "",
-    "Our process is not " + (S.rewire_not||"____") + ", but " + (S.rewire_but||"____") + ".",
+    statementText(),
     "",
     "Tasks: " + (S.tasks.map((t)=>t.label+" ["+t.status+"]").join("; ") || "none yet"),
     "Constraints: " + (S.constraints.map((c)=>c.label+" ("+c.kind+(c.taskIds.length?", under: "+linked(c):"")+")").join("; ") || "none yet"),

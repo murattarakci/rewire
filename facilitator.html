@@ -142,7 +142,9 @@ function isFlagged(b) { return PROFANITY.test([b.rewire_not, b.rewire_but, b.pro
 function stmtHTML(b) {
   const n = b.rewire_not ? '<span class="fill">' + esc(b.rewire_not) + "</span>" : "____";
   const t = b.rewire_but ? '<span class="fill">' + esc(b.rewire_but) + "</span>" : "____";
-  return "Our rewire is not " + n + ", but " + t + ".";
+  let p = (b.processName || "").split(/,|;|:|\(|\s[-\u2013\u2014]\s/)[0].trim().replace(/\s+process$/i, "").trim();
+  p = p ? '<span class="fill">' + esc(p.charAt(0).toLowerCase() + p.slice(1)) + "</span>" : "____";
+  return "Our " + p + " process is not " + n + ", but " + t + ".";
 }
 function progressLine(b) {
   return arr(b.tasks).length + " tasks &middot; " + arr(b.constraints).length + " constraints &middot; " + arr(b.rebundle).length + " rebundled";

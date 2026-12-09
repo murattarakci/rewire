@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rewire Your Process | IMD</title>
-<meta name="description" content="Unbundle a process into tasks, find its binding constraints, rebundle it, then state what your rewire is not, but is.">
+<title>Rewire | IMD</title>
+<meta name="description" content="Unbundle it. Find the constraints. Rebundle it.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rewire Your Process | IMD">
-<meta property="og:description" content="Our ___ process is not ___, but ___.">
+<meta property="og:title" content="Rewire | IMD">
+<meta property="og:description" content="Unbundle it. Find the constraints. Rebundle it.">
 <meta property="og:url" content="https://murattarakci.github.io/rewire/">
 <meta property="og:image" content="https://murattarakci.github.io/rewire/assets/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -18,8 +18,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+<script src="modes.js"></script>
 <script src="firebase-config.js"></script>
+<script>
+// Without ?mode, the Facilitator View's switch decides the mode. Hide the page
+// until the switch is read (at most 2.5 s) so nobody sees the wrong mode first.
+if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode")) {
+  document.documentElement.classList.add("mode-check");
+  setTimeout(() => { window.__modeLate = true; document.documentElement.classList.remove("mode-check"); }, 2500);
+}
+</script>
 <style>
+  html.mode-check body { visibility:hidden; }
   :root { --navy:#000A56; --blue:#005DC4; --ltblue:#D7EAF7; --ecru:#F5F4EE; --white:#FFFFFF; --sky:#9FE1FF; --ink:#0A0A0A; --mid:#4a4a4a; --grey:#80869a; --hair:#e3e3dc; }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:"Public Sans","Helvetica Neue",Arial,sans-serif; background:var(--ecru); color:var(--navy); min-height:100vh; }
@@ -164,6 +174,8 @@
   .btn:disabled { opacity:0.35; cursor:default; }
   .actions { display:flex; justify-content:center; gap:12px; margin-top:20px; flex-wrap:wrap; }
   .copyright { text-align:center; margin:6px 0 24px; font-size:11.5px; font-weight:300; color:rgba(0,10,86,0.4); }
+  .restart-link { display:block; text-align:center; margin-top:8px; font-size:12px; font-weight:300; color:rgba(0,10,86,0.28); text-decoration:none; }
+  .restart-link:hover { color:var(--blue); }
   .fac-link { display:block; text-align:center; margin-top:30px; font-size:12px; font-weight:300; color:rgba(0,10,86,0.28); text-decoration:none; }
   .toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--navy); color:var(--white);
     font-size:14px; padding:12px 22px; border-radius:999px; opacity:0; transition:all .3s ease; pointer-events:none; box-shadow:0 8px 24px rgba(0,10,86,0.35); z-index:50; }
@@ -174,9 +186,9 @@
 <body>
 
 <header class="top">
-  <span class="brand">IMD / Rewire your process</span>
+  <span class="brand" data-m="brand"></span>
   <div class="steps" id="steps">
-    <button class="step-btn" data-s="0">1 · Process</button>
+    <button class="step-btn" data-s="0" data-m="step1"></button>
     <button class="step-btn" data-s="1">2 · Unbundle</button>
     <button class="step-btn" data-s="2">3 · Constraints</button>
     <button class="step-btn" data-s="3">4 · Rebundle</button>
@@ -186,9 +198,9 @@
 
 <main>
   <section class="screen" id="screen-0">
-    <h1 class="q">What process are you rewiring?</h1>
-    <p class="hint">One process, one table. Pick something with a clear trigger and a clear end that runs at least weekly.</p>
-    <input class="name-input" id="processName" placeholder="e.g. Customer service, from first contact to resolved case" spellcheck="true">
+    <h1 class="q" data-m="q1"></h1>
+    <p class="hint" data-m="hint1"></p>
+    <input class="name-input" id="processName" data-m-ph="placeholder1" spellcheck="true">
   </section>
 
   <section class="screen" id="screen-1" hidden>
@@ -206,7 +218,7 @@
 
   <section class="screen" id="screen-2" hidden>
     <h1 class="q">Find the constraints</h1>
-    <p class="hint">A constraint is not a task. It is what limits the value this process can create. Add one below, then drag the task(s) it sits under onto it, or press <strong>Link</strong> and click them.</p>
+    <p class="hint" data-m-html="hint3"></p>
     <div class="lane-label">The tasks (for reference)</div>
     <div class="lane empty" id="taskLane2"></div>
     <p class="link-banner" id="linkBanner">Linking mode: click the tasks above that this constraint sits under. Click <b>Link</b> again to finish.</p>
@@ -224,7 +236,7 @@
   <section class="screen" id="screen-3" hidden>
     <h1 class="q">Rebundle</h1>
     <p class="hint">Your original tasks are frozen below for reference. Build the new arrangement above them. Drag a task onto another to merge them, or select two or more and press <strong>Merge</strong>. Add new tasks for what is emerging. Delete what is gone.</p>
-    <div class="lane-label">After: your rebundled process</div>
+    <div class="lane-label" data-m="afterLabel"></div>
     <button class="copy-btn" id="copyBefore">Copy tasks from before to start</button>
     <div class="addbar"><input id="rebInput" placeholder="Add a new task or role…"><button id="rebAdd">Add</button></div>
     <div class="mode-row">
@@ -251,18 +263,12 @@
           <div class="card-title"><div class="p" id="cardProcess"></div></div>
         </div>
         <div class="stmt-wrap">
-          <p class="stmt" id="statement">
-            <span contenteditable="true" spellcheck="true">Our</span>
-            <span class="blank" contenteditable="true" spellcheck="true" id="stmtProc" data-auto="1" data-ph="customer service"></span>
-            <span contenteditable="true" spellcheck="true">process is not</span>
-            <span class="blank" contenteditable="true" spellcheck="true" data-field="rewire_not" data-ph="automating the chat"></span><span contenteditable="true" spellcheck="true">, but</span>
-            <span class="blank" contenteditable="true" spellcheck="true" data-field="rewire_but" data-ph="caring for our customers well"></span><span contenteditable="true" spellcheck="true">.</span>
-          </p>
+          <p class="stmt" id="statement"></p>
         </div>
         <div class="ofields">
-          <div class="ofield"><div class="olabel">What we expect to change</div><div class="oval" data-field="change" contenteditable="true" spellcheck="true" data-ph="A number, and which direction."></div></div>
-          <div class="ofield"><div class="olabel">How we will know</div><div class="oval" data-field="know" contenteditable="true" spellcheck="true" data-ph="The number that would fall if we are wrong."></div></div>
-          <div class="ofield" style="grid-column:1/-1"><div class="olabel">What we will not automate yet</div><div class="oval" data-field="notyet" contenteditable="true" spellcheck="true" data-ph="And why."></div></div>
+          <div class="ofield"><div class="olabel" data-f="change"></div><div class="oval" data-field="change" contenteditable="true" spellcheck="true"></div></div>
+          <div class="ofield"><div class="olabel" data-f="know"></div><div class="oval" data-field="know" contenteditable="true" spellcheck="true"></div></div>
+          <div class="ofield" style="grid-column:1/-1"><div class="olabel" data-f="notyet"></div><div class="oval" data-field="notyet" contenteditable="true" spellcheck="true"></div></div>
         </div>
       </div>
     </div>
@@ -278,7 +284,8 @@
   <button class="btn ghost" id="navBack">← Back</button>
   <button class="btn" id="navNext">Next →</button>
 </div>
-<a class="fac-link" href="facilitator.html">Facilitator View</a>
+<a class="fac-link" id="facLink" href="facilitator.html">Facilitator View</a>
+<a class="restart-link" id="startOver" href="#">Start over</a>
 <p class="copyright">© IMD, Prof. Dr. Murat Tarakci</p>
 <div class="toast" id="toast"></div>
 
@@ -289,10 +296,88 @@ let step = 0;
 let uid = 0;
 const newId = () => "n" + (++uid) + "_" + Math.random().toString(36).slice(2,7);
 
-const S = { processName:"", tasks:[], constraints:[], rebundle:[], linking:null, mergeMode:false, mergeSel:[],
+/* ---------------- mode: all wording comes from modes.js ---------------- */
+const R = window.REWIRE;
+const MODE = R.mode;
+const M = R.MODES[MODE];
+const params = new URLSearchParams(location.search);
+const COHORT = (params.get("cohort") || "").trim().slice(0, 64);
+
+document.querySelectorAll("[data-m]").forEach((el)=>{ el.textContent = M[el.dataset.m]; });
+document.querySelectorAll("[data-m-html]").forEach((el)=>{ el.innerHTML = M[el.dataset.mHtml]; });
+document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.dataset.mPh]; });
+document.querySelectorAll(".olabel[data-f]").forEach((el)=>{ el.textContent = M.fields[el.dataset.f].label; });
+document.querySelectorAll(".oval[data-field]").forEach((el)=>{ el.dataset.ph = M.fields[el.dataset.field].ph; });
+
+// Build the step 5 line from the template: literal text becomes editable text,
+// {subject}/{not}/{but} become the blanks. Spaces at the edge of a literal stay
+// outside its span, so the line wraps and reads exactly as the template.
+(function buildStatement(){
+  const p = document.getElementById("statement");
+  const field = { not:"rewire_not", but:"rewire_but" };
+  R.lineParts(M.line).forEach((part)=>{
+    if (part.slot){
+      const b = document.createElement("span");
+      b.className = "blank"; b.contentEditable = "true"; b.spellcheck = true;
+      b.dataset.ph = M.blanks[part.slot] || "";
+      if (part.slot === "subject"){ b.id = "stmtProc"; b.dataset.auto = "1"; }
+      else b.dataset.field = field[part.slot];
+      p.appendChild(b);
+      return;
+    }
+    const t = part.text, core = t.trim();
+    if (/^\s/.test(t)) p.appendChild(document.createTextNode(" "));
+    if (core){
+      const sp = document.createElement("span");
+      sp.contentEditable = "true"; sp.spellcheck = true; sp.textContent = core;
+      p.appendChild(sp);
+    }
+    if (/\s$/.test(t) && core) p.appendChild(document.createTextNode(" "));
+  });
+})();
+const HAS_SUBJECT = !!document.getElementById("stmtProc");
+
+const S = { mode:MODE, processName:"", tasks:[], constraints:[], rebundle:[], linking:null, mergeMode:false, mergeSel:[],
   rewire_not:"", rewire_but:"", change:"", know:"", notyet:"" };
+if (HAS_SUBJECT) S.subject = "";
+if (COHORT) S.cohort = COHORT;
+
+/* ---------------- this device: brief id and work survive a reload ---------------- */
+const LS_ID = "rewire:" + MODE + ":id", LS_STATE = "rewire:" + MODE + ":state";
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+let saved = null;
+try { saved = JSON.parse(ls.get(LS_STATE) || "null"); } catch(e){ saved = null; }
+// a link for another cohort starts a fresh brief instead of reopening this one
+if (saved && COHORT && saved.cohort && saved.cohort !== COHORT){ saved = null; ls.del(LS_ID); ls.del(LS_STATE); }
+let briefId = ls.get(LS_ID);
+if (!briefId){
+  briefId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  ls.set(LS_ID, briefId);
+}
+window.__briefId = briefId;
+let savedStep = 0;
+if (saved){
+  ["processName","subject","cohort","rewire_not","rewire_but","change","know","notyet"].forEach((k)=>{ if (typeof saved[k]==="string") S[k] = saved[k]; });
+  ["tasks","constraints","rebundle"].forEach((k)=>{ if (Array.isArray(saved[k])) S[k] = saved[k]; });
+  if (COHORT) S.cohort = COHORT;
+  if (!HAS_SUBJECT) delete S.subject;
+  savedStep = Math.min(4, Math.max(0, +saved.step || 0));
+}
+// ?name= fills step 1 when there is nothing there yet; it stays editable
+if (!S.processName && params.get("name")) S.processName = params.get("name").trim().slice(0, 120);
 let dragId = null;
 let linkDragId = null;
+
+if (COHORT) document.getElementById("facLink").href = "facilitator.html?cohort=" + encodeURIComponent(COHORT);
+document.getElementById("startOver").addEventListener("click", (e)=>{
+  e.preventDefault();
+  if (!confirm("Start over? This clears your work on this device.")) return;
+  clearTimeout(saveTimer); ls.del(LS_ID); ls.del(LS_STATE); location.reload();
+});
 
 const toast = document.getElementById("toast");
 function showToast(msg){ toast.textContent=msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t=setTimeout(()=>toast.classList.remove("show"),3000); }
@@ -310,6 +395,7 @@ function showStep(i){
   const nextBtn = document.getElementById("navNext");
   nextBtn.style.visibility = i===4 ? "hidden" : "visible";
   if (i===4) renderOutcome();
+  if (typeof saveLocal === "function" && S) saveLocal();
   window.scrollTo({top:0, behavior:"instant"});
 }
 document.querySelectorAll(".step-btn").forEach((b)=> b.addEventListener("click", ()=> showStep(+b.dataset.s)));
@@ -318,7 +404,7 @@ document.getElementById("navNext").addEventListener("click", ()=> showStep(Math.
 
 /* ---------------- process name ---------------- */
 const nameInput = document.getElementById("processName");
-nameInput.addEventListener("input", ()=>{ S.processName = nameInput.value; scheduleSave(); });
+nameInput.addEventListener("input", ()=>{ S.processName = nameInput.value; syncSubject(); scheduleSave(); });
 
 /* ---------------- generic: split add-bar text into items ---------------- */
 function splitItems(text){
@@ -573,7 +659,7 @@ function renderRebundle(){
       onSelectChange: ()=>{ renderRebundle(); }
     }));
   });
-  document.getElementById("counter").innerHTML = "<b>"+S.tasks.length+"</b> original tasks → <b>"+S.rebundle.length+"</b> in the rebundled process"
+  document.getElementById("counter").innerHTML = "<b>"+S.tasks.length+"</b> original tasks → <b>"+S.rebundle.length+"</b> " + M.counterTail
     + (S.rebundle.length && S.rebundle.length < S.tasks.length ? ". You merged some into fewer roles." : "");
   document.getElementById("mergeMode").classList.toggle("active", S.mergeMode);
   document.getElementById("mergeMode").textContent = S.mergeMode ? "Done selecting" : "Select to merge";
@@ -596,20 +682,25 @@ document.getElementById("mergeGo").addEventListener("click", ()=>{
 });
 
 /* ================= OUTCOME (screen 4) ================= */
-function lowerFirst(t){ return t ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
-// "Customer onboarding, from signed contract to first invoice" -> "customer onboarding";
-// "Hiring process" -> "hiring", so the sentence never reads "process process"
-function shortProcess(n){
-  n = (n || "").split(/,|;|:|\(|\s[-\u2013\u2014]\s/)[0].trim().replace(/\s+process$/i, "").trim();
-  return lowerFirst(n);
+// The subject blank (process mode) follows step 1 until someone types in it.
+// S.subject always holds what the card shows, so the Facilitator View matches.
+const procEl = document.getElementById("stmtProc");
+function syncSubject(){
+  if (!procEl || procEl.dataset.auto !== "1") return;
+  S.subject = R.shortSubject(S.processName);
 }
 function renderOutcome(){
   document.getElementById("cardProcess").textContent = S.processName || "";
-  const procEl = document.getElementById("stmtProc");
-  if (procEl.dataset.auto === "1") procEl.textContent = shortProcess(S.processName);
+  if (procEl && procEl.dataset.auto === "1"){ syncSubject(); procEl.textContent = S.subject; }
 }
-document.getElementById("stmtProc").addEventListener("input", (e)=>{ e.target.dataset.auto = e.target.textContent.trim() ? "0" : "1"; });
-document.getElementById("stmtProc").addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); e.target.blur(); } });
+if (procEl){
+  procEl.addEventListener("input", ()=>{
+    const t = procEl.textContent.trim();
+    procEl.dataset.auto = t ? "0" : "1";
+    S.subject = t; scheduleSave();
+  });
+  procEl.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); procEl.blur(); } });
+}
 document.querySelectorAll("#statement .blank[data-field], .oval").forEach((el)=>{
   el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.trim(); scheduleSave(); });
   el.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); el.blur(); } });
@@ -635,9 +726,9 @@ function briefText(){
     "Constraints: " + (S.constraints.map((c)=>c.label+" ("+c.kind+(c.taskIds.length?", under: "+linked(c):"")+")").join("; ") || "none yet"),
     "Rebundled into: " + (S.rebundle.map((t)=>t.label).join("; ") || "none yet"),
     "",
-    "What we expect to change: " + (S.change||"not yet answered"),
-    "How we will know: " + (S.know||"not yet answered"),
-    "What we will not automate yet: " + (S.notyet||"not yet answered")
+    M.fields.change.label + ": " + (S.change||"not yet answered"),
+    M.fields.know.label + ": " + (S.know||"not yet answered"),
+    M.fields.notyet.label + ": " + (S.notyet||"not yet answered")
   ].join("\n");
 }
 async function renderCard(){
@@ -660,14 +751,27 @@ document.getElementById("btn-mail").addEventListener("click", ()=>{
 
 /* ---------------- persistence ---------------- */
 let saveTimer;
-function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(doSave, 1000); }
+function briefData(){ const { linking, mergeMode, mergeSel, ...data } = S; return data; }
+function saveLocal(){ ls.set(LS_STATE, JSON.stringify({ ...briefData(), step })); }
+function scheduleSave(){ saveLocal(); clearTimeout(saveTimer); saveTimer=setTimeout(doSave, 1000); }
 async function doSave(){
   if (!window.__saveBrief) return;
-  const { linking, mergeMode, mergeSel, ...toSave } = S;
-  try { await window.__saveBrief(toSave); } catch(e){ console.warn("save failed", e); }
+  try { await window.__saveBrief(briefData()); } catch(e){ console.warn("save failed", e); }
 }
 
-showStep(0);
+/* ---------------- draw everything from S (first load or restore) ---------------- */
+nameInput.value = S.processName;
+uid = 1000 + [...S.tasks, ...S.constraints, ...S.rebundle].length;
+if (S.tasks.length || S.constraints.length || S.rebundle.length){ renderTasks(); renderConstraints(); renderRebundle(); }
+document.querySelectorAll("#statement .blank[data-field], .oval[data-field]").forEach((el)=>{ el.textContent = S[el.dataset.field] || ""; });
+if (procEl){
+  // keep the participant's own wording; otherwise follow step 1
+  const auto = !S.subject || S.subject === R.shortSubject(S.processName);
+  procEl.dataset.auto = auto ? "1" : "0";
+  if (!auto) procEl.textContent = S.subject;
+  syncSubject();
+}
+showStep(savedStep);
 })();
 </script>
 
@@ -675,11 +779,25 @@ showStep(0);
 if (window.FIREBASE_CONFIG) {
   try {
     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-    const { getFirestore, doc, setDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    const { getFirestore, doc, getDoc, setDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
     const db = getFirestore(initializeApp(window.FIREBASE_CONFIG));
     const COLL = window.FIREBASE_COLLECTION || "aisi_briefs";
-    let id = sessionStorage.getItem("briefId");
-    if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("briefId", id); }
+
+    // The Facilitator View's switch: a plain link opens the mode set there,
+    // until the switch expires. A link with ?mode= always wins.
+    if (document.documentElement.classList.contains("mode-check")) {
+      try {
+        const snap = await getDoc(doc(db, COLL, window.REWIRE.SETTINGS_ID));
+        const v = snap.exists() ? snap.data() : null;
+        const until = v && v.until && v.until.toMillis ? v.until.toMillis() : 0;
+        if (!window.__modeLate && v && v.mode !== "process" && window.REWIRE.has(v.mode) && until > Date.now()) {
+          const p = new URLSearchParams(location.search); p.set("mode", v.mode);
+          location.replace(location.pathname + "?" + p.toString() + location.hash);
+        }
+      } catch (e) { console.warn("mode switch not read", e); }
+      document.documentElement.classList.remove("mode-check");
+    }
+    const id = window.__briefId;
     let warned = false;
     window.__saveBrief = async function (data) {
       const hasContent = data.processName || (data.tasks&&data.tasks.length) || data.rewire_not || data.rewire_but;
@@ -687,7 +805,7 @@ if (window.FIREBASE_CONFIG) {
       try { await setDoc(doc(db, COLL, id), { ...data, ts: serverTimestamp() }, { merge: true }); }
       catch (e) { console.warn("brief submit failed", e); if (!warned && String(e.code||e).includes("permission")) { warned=true; console.warn("Firestore rules do not yet allow the '"+COLL+"' collection."); } }
     };
-  } catch (e) { console.warn("firebase init failed", e); }
+  } catch (e) { console.warn("firebase init failed", e); document.documentElement.classList.remove("mode-check"); }
 }
 </script>
 </body>

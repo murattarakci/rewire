@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="modes.js"></script>
 <script src="firebase-config.js"></script>
 <style>
   :root { --navy:#000A56; --blue:#005DC4; --ltblue:#D7EAF7; --ecru:#F5F4EE; --white:#FFFFFF; --sky:#9FE1FF; --orange:#FC6B27; }
@@ -27,6 +28,8 @@
   .filter-btn { font-family:inherit; font-size:13px; font-weight:300; padding:4px 2px; cursor:pointer; border:none; background:transparent; color:rgba(215,234,247,0.55); border-bottom:1px solid transparent; }
   .filter-btn:hover { color:rgba(215,234,247,0.85); }
   .filter-btn.active { color:var(--white); border-bottom-color:var(--white); }
+  .mode-switch { display:flex; gap:10px; align-items:baseline; font-size:13px; font-weight:300; color:rgba(215,234,247,0.75); }
+  .mode-switch .note { font-size:12px; color:rgba(215,234,247,0.55); }
 
   #list { padding:20px 28px 50px; max-width:1150px; margin:0 auto; }
   .lrow { display:grid; grid-template-columns:1fr 220px 82px 130px 74px 40px; gap:14px; align-items:center; background:var(--white); border-radius:10px; padding:16px 20px; margin-bottom:10px; box-shadow:0 2px 8px rgba(0,10,86,0.06); }
@@ -78,9 +81,12 @@
   <p class="gate-error" id="gate-error"></p></div></div>
 
 <header>
-  <span class="brand">IMD / Rewire Facilitator View</span>
+  <span class="brand" id="brand">IMD / Rewire Facilitator View</span>
   <span class="count" id="count"></span>
-  <div class="filters"><button class="filter-btn" id="f-today">Today only</button></div>
+  <div class="filters">
+    <div class="mode-switch" id="modeSwitch" hidden><span>Participant page:</span><span id="modeBtns"></span><span class="note" id="modeNote"></span></div>
+    <button class="filter-btn" id="f-today">Today only</button>
+  </div>
 </header>
 
 <div id="list"></div>
@@ -96,6 +102,10 @@
 <script type="module">
 const PW_HASH = "33ae93233c66297d7f082ed59df02eee0de0bff9b08885a83fea766b1a27bb17";
 const COLL = window.FIREBASE_COLLECTION || "aisi_briefs";
+const R = window.REWIRE;
+// ?cohort=XYZ lists only the briefs saved with that cohort; without it, all briefs
+const COHORT = (new URLSearchParams(location.search).get("cohort") || "").trim().slice(0, 64);
+if (COHORT) document.getElementById("brand").textContent += " · " + COHORT;
 
 async function sha256(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 const gate = document.getElementById("gate");
@@ -105,7 +115,7 @@ document.getElementById("gate-form").addEventListener("submit", async (e) => {
   else document.getElementById("gate-error").textContent = "Wrong password.";
 });
 
-let briefs = [], todayOnly = false, started = false, db = null, fsDoc = null, fsSetDoc = null;
+let briefs = [], todayOnly = false, started = false, db = null, fsDoc = null, fsSetDoc = null, fsServerTs = null;
 const list = document.getElementById("list"), empty = document.getElementById("empty"), countEl = document.getElementById("count");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const arr = (a) => Array.isArray(a) ? a : [];
@@ -137,14 +147,16 @@ async function scoreAll() {
 }
 
 const PROFANITY = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|asshole\w*|arsehole\w*|bastard\w*|dickhead\w*|wanker\w*|slut\w*|whore\w*|nigg\w+|fag\w*|retard\w*|piss\w*|bollocks|bullshit|motherfuck\w*|cock\w*|twat\w*)\b/i;
-function isFlagged(b) { return PROFANITY.test([b.rewire_not, b.rewire_but, b.processName, ...arr(b.tasks).map((t)=>t.label), ...arr(b.constraints).map((c)=>c.label)].join(" ")); }
+function isFlagged(b) { return PROFANITY.test([b.rewire_not, b.rewire_but, b.processName, b.subject, ...arr(b.tasks).map((t)=>t.label), ...arr(b.constraints).map((c)=>c.label)].join(" ")); }
 
+// Briefs saved before modes existed have no mode: they are process briefs, and
+// their subject comes from the process name, as the card derived it.
+const modeOf = (b) => R.MODES[R.modeKey(b.mode)];
 function stmtHTML(b) {
-  const n = b.rewire_not ? '<span class="fill">' + esc(b.rewire_not) + "</span>" : "____";
-  const t = b.rewire_but ? '<span class="fill">' + esc(b.rewire_but) + "</span>" : "____";
-  let p = (b.processName || "").split(/,|;|:|\(|\s[-\u2013\u2014]\s/)[0].trim().replace(/\s+process$/i, "").trim();
-  p = p ? '<span class="fill">' + esc(p.charAt(0).toLowerCase() + p.slice(1)) + "</span>" : "____";
-  return "Our " + p + " process is not " + n + ", but " + t + ".";
+  const fill = (v) => (v ? '<span class="fill">' + esc(v) + "</span>" : "____");
+  const subject = typeof b.subject === "string" ? b.subject : R.shortSubject(b.processName);
+  const vals = { subject, not: b.rewire_not, but: b.rewire_but };
+  return R.lineParts(modeOf(b).line).map((p) => (p.slot ? fill(vals[p.slot]) : esc(p.text))).join("");
 }
 function progressLine(b) {
   return arr(b.tasks).length + " tasks &middot; " + arr(b.constraints).length + " constraints &middot; " + arr(b.rebundle).length + " rebundled";
@@ -182,7 +194,7 @@ function render() {
 
 const big = document.getElementById("big");
 function openBig(b) {
-  document.getElementById("big-h2").textContent = b.processName || "Untitled process";
+  document.getElementById("big-h2").textContent = b.processName || "Untitled";
   document.getElementById("big-stmt").innerHTML = stmtHTML(b);
   const taskChips = arr(b.tasks).map((t) => '<span class="mchip ' + esc(t.status||'human') + '">' + esc(t.label) + '</span>').join("");
   const constrChips = arr(b.constraints).map((c) => {
@@ -194,9 +206,9 @@ function openBig(b) {
     ["Tasks (unbundled)", taskChips || '<span class="v empty">none yet</span>', 1],
     ["Constraints", constrChips || '<span class="v empty">none yet</span>', 1],
     ["Rebundled into", rebChips || '<span class="v empty">none yet</span>', 1],
-    ["What we expect to change", b.change ? esc(b.change) : "", 0],
-    ["How we will know", b.know ? esc(b.know) : "", 0],
-    ["What we will not automate yet", b.notyet ? esc(b.notyet) : "", 0]
+    [modeOf(b).fields.change.label, b.change ? esc(b.change) : "", 0],
+    [modeOf(b).fields.know.label, b.know ? esc(b.know) : "", 0],
+    [modeOf(b).fields.notyet.label, b.notyet ? esc(b.notyet) : "", 0]
   ];
   document.getElementById("big-detail").innerHTML = F.map(([l, v, wide]) => {
     const isChips = typeof v === "string" && v.includes("chip");
@@ -215,19 +227,48 @@ list.addEventListener("click", async (e) => {
   const del = e.target.closest(".c-del");
   if (del && db) { if (!confirm("Remove this brief from the view?")) return; await fsSetDoc(fsDoc(db, COLL, del.dataset.id), { hidden: true }, { merge: true }); }
 });
+/* ---------------- participant page switch ----------------
+   Sets the mode a plain link (no ?mode=) opens, for SWITCH_HOURS. Stored as a
+   hidden record in the briefs collection, so no Firestore rule change is needed. */
+let modeSetting = null;
+function activeMode() {
+  const until = modeSetting && modeSetting.until && modeSetting.until.toMillis ? modeSetting.until.toMillis() : 0;
+  return modeSetting && R.has(modeSetting.mode) && modeSetting.mode !== "process" && until > Date.now()
+    ? { key: modeSetting.mode, until: new Date(until) } : { key: "process", until: null };
+}
+function renderModeSwitch() {
+  const a = activeMode();
+  document.getElementById("modeBtns").innerHTML = Object.keys(R.MODES).map((k) =>
+    '<button class="filter-btn' + (k === a.key ? " active" : "") + '" data-mode="' + esc(k) + '">' + esc(R.MODES[k].label || k) + "</button>").join(" ");
+  document.getElementById("modeNote").textContent = a.until
+    ? "until " + a.until.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ", then Process"
+    : "";
+  document.getElementById("modeSwitch").hidden = false;
+}
+document.getElementById("modeBtns").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-mode]"); if (!b || !db) return;
+  const k = b.dataset.mode;
+  const until = k === "process" ? null : new Date(Date.now() + R.SWITCH_HOURS * 3600 * 1000);
+  // ts keeps the record inside the ordered query; hidden keeps it out of the list
+  await fsSetDoc(fsDoc(db, COLL, R.SETTINGS_ID), { mode: k, until, hidden: true, ts: fsServerTs() }, { merge: true });
+});
+
 document.getElementById("f-today").addEventListener("click", (e) => { todayOnly = !todayOnly; e.target.classList.toggle("active", todayOnly); render(); });
 
 async function start() {
   if (started) return; started = true;
   if (!window.FIREBASE_CONFIG) { empty.hidden = false; empty.textContent = "Firebase is not configured yet. Fill in firebase-config.js to start collecting briefs."; return; }
   const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const { getFirestore, collection, query, orderBy, onSnapshot, doc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  db = getFirestore(initializeApp(window.FIREBASE_CONFIG)); fsDoc = doc; fsSetDoc = setDoc;
+  const { getFirestore, collection, query, orderBy, onSnapshot, doc, setDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  db = getFirestore(initializeApp(window.FIREBASE_CONFIG)); fsDoc = doc; fsSetDoc = setDoc; fsServerTs = serverTimestamp;
 
   ensureModel().then(() => scoreAll()).then(render).catch((e) => console.warn("model load failed", e));
 
   onSnapshot(query(collection(db, COLL), orderBy("ts", "desc")), (snap) => {
-    briefs = snap.docs.filter((d) => !d.data().hidden).map((d) => {
+    const sd = snap.docs.find((d) => d.id === R.SETTINGS_ID);
+    modeSetting = sd ? sd.data() : null;
+    renderModeSwitch();
+    briefs = snap.docs.filter((d) => !d.data().hidden && (!COHORT || d.data().cohort === COHORT)).map((d) => {
       const v = d.data();
       const b = { id: d.id, ...v, ts: v.ts && v.ts.toDate ? v.ts.toDate() : null, score: null };
       b.flagged = isFlagged(b);

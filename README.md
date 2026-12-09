@@ -1,12 +1,49 @@
-# Rewire your process — IMD AI Strategy and Implementation (AISI)
+# Rewire — IMD
 
-A five-step interactive tool for the AISI session's three group-work blocks. No build step, no
-dependencies, vanilla HTML/CSS/JS throughout, matching [LTAIS](https://github.com/murattarakci/LTAIS)'s
-approach.
+A five-step interactive tool: unbundle it, find the constraints, rebundle it. One page serves two
+courses through two modes. No build step, no dependencies, vanilla HTML/CSS/JS throughout, matching
+[LTAIS](https://github.com/murattarakci/LTAIS)'s approach.
+
+## Modes and links
+
+| Mode | Link | Who uses it |
+|---|---|---|
+| Process (default) | `https://murattarakci.github.io/rewire/` | AISI: tables rewire a process ("Our ___ process is not ___, but ___.") |
+| Job | `https://murattarakci.github.io/rewire/?mode=job` | Leaders rewire their own role ("As a leader, my job is not ___, but ___.") |
+
+Every mode-specific string (header, step 1 question, hints, placeholders, the step 5 line and its
+three closing fields) lives in `modes.js`. To add a mode, add one entry to `MODES` there and link to
+`?mode=<key>`. An unknown `mode` falls back to process mode.
+
+### The mode switch in the Facilitator View
+
+The header of `facilitator.html` has a **Participant page: Process | Job** switch. Pick Job before a
+session and the plain link (no `?mode`) opens job mode, so participants never need a special link.
+
+- The switch lasts 24 hours, then the plain link is back to process mode by itself. The header shows
+  when it ends. Pressing Process ends it at once.
+- A link with `?mode=` always wins over the switch: `?mode=process` and `?mode=job` are fixed.
+- It affects pages opened after the switch, not pages already open.
+- The page waits at most 2.5 seconds to read the switch. If Firestore does not answer in time, it
+  opens in process mode.
+- The setting is stored as one hidden record, `_settings`, in the `aisi_briefs` collection. It never
+  appears in the list of briefs.
+
+### URL parameters
+
+| Parameter | Page | Effect |
+|---|---|---|
+| `mode=job` | index.html | Job mode. `mode=process`: process mode. Without it: whatever the Facilitator View switch says (process by default). |
+| `name=Team%20leader` | index.html | Fills step 1 when it is still empty. Participants can change it. |
+| `cohort=XYZ` | index.html | Saves `cohort: "XYZ"` with the brief. The Facilitator View link on the page keeps the cohort. |
+| `cohort=XYZ` | facilitator.html | Lists only briefs saved with that cohort. Without it: all briefs. |
+
+Example for a cohort: `index.html?mode=job&cohort=LTAIS-DEC` for participants, and
+`facilitator.html?cohort=LTAIS-DEC` on the facilitator's screen.
 
 ## The flow
 
-1. **Process** — name the process being rewired.
+1. **Process** (or **Role** in job mode) — name what is being rewired.
 2. **Unbundle** — type or paste tasks (comma/semicolon-separated); each becomes a chip. Click a chip
    to cycle who does it (human / AI assists / AI does, matching the deck's own legend). Double-click
    to rename. Use the ◀ ▶ arrows to reorder, or drag if you prefer — arrows are the reliable path for
@@ -19,12 +56,18 @@ approach.
    seeds a working row above; **Select to merge** turns on a click-to-multi-select mode (no fiddly
    drag targeting needed) — pick 2+ chips, press **Merge selected**, and they combine into one role.
    A live counter ("6 → 4") makes the task-vs-architecture distinction visible.
-5. **Outcome** — the payoff line, "Our rewire is not ___, but ___," styled like the LTAIS leadership
-   card, plus three closing commitments (what changes, how we'll know, what we won't automate yet).
-   Download as PNG, copy as text, or email it.
+5. **Outcome** — the payoff line from the mode's template, styled like the LTAIS leadership card,
+   plus three closing fields. Process mode: "Our [subject] process is not ___, but ___.", where the
+   subject follows step 1 until someone types in it. Job mode: "As a leader, my job is not ___, but
+   ___." with the role as the card's heading. Download as PNG, copy as text, or email it.
 
 State autosaves to Firestore (debounced) as the table works, so the facilitator view updates live —
-participants don't need to reach the outcome screen for the table to show up.
+participants don't need to reach the outcome screen for the table to show up. Each brief saves its
+`mode`, and in process mode the `subject` exactly as the card shows it.
+
+The brief id and the work also live in the browser's localStorage (per mode), so a reload or a
+closed tab brings everything back on the same step. **Start over**, under the Facilitator View link,
+clears both and starts a new brief.
 
 ## Facilitator view
 
@@ -34,8 +77,13 @@ statements surface first. Each row also shows a progress line ("6 tasks · 2 con
 Click a brief to open it full-screen: the statement large, plus the task/constraint/rebundle chips and
 the three closing fields, for use during the group debrief.
 
+Each line is built from the brief's own mode, so process and job briefs can sit in one list. Briefs
+saved before modes existed have no `mode`: they show as process briefs, with the subject taken from
+the process name.
+
 ## Files
 - `index.html` — the five-step tool (participants)
+- `modes.js` — all mode-specific wording, loaded by both pages
 - `facilitator.html` — password-gated live view for the room
 - `firebase-config.js` — Firestore config and the rule that must be added once (see comments)
 - `assets/og-card.png` — link preview image
@@ -50,6 +98,9 @@ Set in `facilitator.html` as a SHA-256 hash (`PW_HASH`). To change it, run
 hash, or regenerate via `gen_canvas.py` / `gen_fac.py`.
 
 ## Test locally
+Never test against the live Firestore: test briefs would appear in the live Facilitator View. Serve a
+copy of the folder with `firebase-config.js` replaced by an empty file:
+
 ```bash
 python3 -m http.server 8765
 ```

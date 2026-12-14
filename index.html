@@ -148,7 +148,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .card-title { text-align:right; color:var(--white); }
   .card-title .t { font-weight:700; font-size:3.4cqw; }
   .card-title .p { font-weight:300; font-size:2.3cqw; color:var(--sky); margin-top:0.3em; }
-  .stmt-wrap { margin-bottom:4.5%; padding-bottom:3.5%; border-bottom:1px solid rgba(255,255,255,0.25); }
+  .stmt-wrap { margin-bottom:1%; }
   .stmt { color:var(--white); font-weight:600; font-size:4.6cqw; line-height:1.22; letter-spacing:-0.01em; }
   .stmt [contenteditable] { outline:none; border-radius:3px; }
   .stmt [contenteditable]:focus { background:rgba(255,255,255,0.08); }
@@ -156,13 +156,6 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .blank:empty { display:inline-block; min-width:3.2em; text-align:center; text-decoration:none; border-bottom:0.1em solid rgba(159,225,255,0.55); }
   .blank:empty::before { content:attr(data-ph); color:rgba(159,225,255,0.4); font-weight:300; }
   .exporting .blank:empty::before { content:""; }
-  .ofields { display:grid; grid-template-columns:1fr 1fr; gap:3.2% 4%; }
-  .ofield { border-top:1px solid rgba(255,255,255,0.22); padding-top:2.2cqw; }
-  .olabel { color:var(--sky); font-weight:600; font-size:1.55cqw; letter-spacing:0.09em; text-transform:uppercase; margin-bottom:0.9cqw; }
-  .oval { color:var(--white); font-weight:400; font-size:2.2cqw; line-height:1.28; outline:none; border-radius:3px; min-height:1.3em; }
-  .oval:focus { background:rgba(255,255,255,0.07); }
-  .oval:empty::before { content:attr(data-ph); color:rgba(255,255,255,0.34); font-weight:300; }
-  .exporting .oval:empty::before { content:""; }
   .card-footer { display:flex; justify-content:space-between; align-items:baseline; gap:2%; margin-top:4.5%; padding-top:2.2cqw; border-top:1px solid rgba(255,255,255,0.22); }
   .card-tag { color:rgba(255,255,255,0.75); font-weight:300; font-size:1.9cqw; }
   .card-program { color:rgba(255,255,255,0.55); font-weight:300; font-size:1.7cqw; white-space:nowrap; text-decoration:none; }
@@ -173,6 +166,27 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .btn.ghost { background:transparent; color:var(--blue); }
   .btn:disabled { opacity:0.35; cursor:default; }
   .actions { display:flex; justify-content:center; gap:12px; margin-top:20px; flex-wrap:wrap; }
+  /* Email or download menu, same as the LTAIS card page */
+  .menu-wrap { position:relative; }
+  .btn svg { width:17px; height:17px; flex:none; }
+  .btn .chev { width:13px; height:13px; transition:transform 0.15s ease; }
+  .btn[aria-expanded="true"] .chev { transform:rotate(180deg); }
+  .menu { position:absolute; top:calc(100% + 10px); left:50%; transform:translateX(-50%); background:var(--white); border-radius:14px;
+    box-shadow:0 10px 34px rgba(0,10,86,0.22); padding:8px; min-width:235px; z-index:100; }
+  .menu-item { font-family:inherit; font-size:15px; font-weight:600; color:var(--navy); background:none; border:none; border-radius:9px; cursor:pointer;
+    width:100%; text-align:left; padding:12px 14px; display:flex; align-items:center; gap:11px; white-space:nowrap; }
+  .menu-item:hover { background:var(--ltblue); }
+  .menu-item svg { width:17px; height:17px; flex:none; color:var(--blue); }
+  .email-dlg { margin:auto; border:none; border-radius:16px; padding:26px 26px 22px; width:min(420px, calc(100vw - 32px)); color:var(--navy); box-shadow:0 18px 50px rgba(0,10,86,0.3); }
+  .email-dlg::backdrop { background:rgba(0,10,86,0.45); }
+  .email-dlg h2 { margin:0 0 16px; font-size:20px; font-weight:700; }
+  .email-dlg input[type="email"] { font-family:inherit; font-size:16px; width:100%; padding:12px 14px; border:2px solid var(--hair); border-radius:10px; color:var(--navy); }
+  .email-dlg input[type="email"]:focus { outline:none; border-color:var(--blue); }
+  .email-dlg .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .email-dlg .row { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+  .email-dlg .btn { padding:11px 22px; }
+  .email-dlg .btn:disabled { opacity:0.5; cursor:default; }
+  .email-dlg .err { color:#B3261E; font-size:13px; margin-top:10px; min-height:1em; }
   .copyright { text-align:center; margin:6px 0 24px; font-size:11.5px; font-weight:300; color:rgba(0,10,86,0.4); }
   .restart-link { display:block; text-align:center; margin-top:8px; font-size:12px; font-weight:300; color:rgba(0,10,86,0.28); text-decoration:none; }
   .restart-link:hover { color:var(--blue); }
@@ -180,7 +194,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--navy); color:var(--white);
     font-size:14px; padding:12px 22px; border-radius:999px; opacity:0; transition:all .3s ease; pointer-events:none; box-shadow:0 8px 24px rgba(0,10,86,0.35); z-index:50; }
   .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  @media (max-width:640px) { header.top { flex-direction:column; align-items:flex-start; } .steps { margin-left:0; } .ofields { grid-template-columns:1fr; } }
+  @media (max-width:640px) { header.top { flex-direction:column; align-items:flex-start; } .steps { margin-left:0; } }
 </style>
 </head>
 <body>
@@ -265,17 +279,26 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
         <div class="stmt-wrap">
           <p class="stmt" id="statement"></p>
         </div>
-        <div class="ofields">
-          <div class="ofield"><div class="olabel" data-f="change"></div><div class="oval" data-field="change" contenteditable="true" spellcheck="true"></div></div>
-          <div class="ofield"><div class="olabel" data-f="know"></div><div class="oval" data-field="know" contenteditable="true" spellcheck="true"></div></div>
-          <div class="ofield" style="grid-column:1/-1"><div class="olabel" data-f="notyet"></div><div class="oval" data-field="notyet" contenteditable="true" spellcheck="true"></div></div>
-        </div>
       </div>
     </div>
     <div class="actions">
-      <button class="btn" id="btn-download">Download brief</button>
-      <button class="btn ghost" id="btn-copy">Copy as text</button>
-      <button class="btn ghost" id="btn-mail">Email it to me</button>
+      <div class="menu-wrap">
+        <button class="btn" id="btn-menu" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></svg>
+          Email or download
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="menu" id="menu" hidden>
+          <button class="menu-item" id="btn-email" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+            Email my card to me
+          </button>
+          <button class="menu-item" id="btn-download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download card
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -287,6 +310,19 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 <a class="fac-link" id="facLink" href="facilitator.html">Facilitator View</a>
 <a class="restart-link" id="startOver" href="#">Start over</a>
 <p class="copyright">© IMD, Prof. Dr. Murat Tarakci</p>
+<dialog class="email-dlg" id="email-dlg">
+  <form id="email-form" novalidate>
+    <h2>Email my card to me</h2>
+    <input type="email" id="email-input" placeholder="you@company.com" autocomplete="email" required>
+    <!-- honeypot: people never see this field; bots fill it in -->
+    <input type="text" class="hp" id="email-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="err" id="email-err"></div>
+    <div class="row">
+      <button type="button" class="btn ghost" id="email-cancel">Cancel</button>
+      <button type="submit" class="btn" id="email-send">Send</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -306,8 +342,6 @@ const COHORT = (params.get("cohort") || "").trim().slice(0, 64);
 document.querySelectorAll("[data-m]").forEach((el)=>{ el.textContent = M[el.dataset.m]; });
 document.querySelectorAll("[data-m-html]").forEach((el)=>{ el.innerHTML = M[el.dataset.mHtml]; });
 document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.dataset.mPh]; });
-document.querySelectorAll(".olabel[data-f]").forEach((el)=>{ el.textContent = M.fields[el.dataset.f].label; });
-document.querySelectorAll(".oval[data-field]").forEach((el)=>{ el.dataset.ph = M.fields[el.dataset.field].ph; });
 
 // Build the step 5 line from the template: literal text becomes editable text,
 // {subject}/{not}/{but} become the blanks. Spaces at the edge of a literal stay
@@ -701,7 +735,7 @@ if (procEl){
   });
   procEl.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); procEl.blur(); } });
 }
-document.querySelectorAll("#statement .blank[data-field], .oval").forEach((el)=>{
+document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{
   el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.trim(); scheduleSave(); });
   el.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); el.blur(); } });
 });
@@ -715,38 +749,56 @@ function statementText(){
   });
   return parts.join(" ").replace(/\s+([,.])/g, "$1");
 }
-function briefText(){
-  const linked = (c)=> c.taskIds.map((id)=>{ const t=S.tasks.find((x)=>x.id===id); return t?t.label:null; }).filter(Boolean).join(", ");
-  return [
-    "REWIRE BRIEF" + (S.processName ? ": " + S.processName : ""),
-    "",
-    statementText(),
-    "",
-    "Tasks: " + (S.tasks.map((t)=>t.label+" ["+t.status+"]").join("; ") || "none yet"),
-    "Constraints: " + (S.constraints.map((c)=>c.label+" ("+c.kind+(c.taskIds.length?", under: "+linked(c):"")+")").join("; ") || "none yet"),
-    "Rebundled into: " + (S.rebundle.map((t)=>t.label).join("; ") || "none yet"),
-    "",
-    M.fields.change.label + ": " + (S.change||"not yet answered"),
-    M.fields.know.label + ": " + (S.know||"not yet answered"),
-    M.fields.notyet.label + ": " + (S.notyet||"not yet answered")
-  ].join("\n");
-}
 async function renderCard(){
   const card = document.getElementById("card");
   card.classList.add("exporting"); document.activeElement && document.activeElement.blur();
   try { await htmlToImage.toPng(card,{pixelRatio:2}); return await htmlToImage.toPng(card,{pixelRatio:2}); }
   finally { card.classList.remove("exporting"); }
 }
+/* Email or download: the same menu, dialog and Power Automate flow as the LTAIS card page.
+   The flow emails the card from the IMD mailbox and logs the address (see LTAIS EMAIL-SETUP.md). */
+const menuBtn = document.getElementById("btn-menu"), menu = document.getElementById("menu");
+function setMenu(open){ menu.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); }
+menuBtn.addEventListener("click",(e)=>{ e.stopPropagation(); setMenu(menu.hidden); });
+menu.addEventListener("click",()=>setMenu(false));
+document.addEventListener("click",(e)=>{ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown",(e)=>{ if (e.key==="Escape") setMenu(false); });
+
 document.getElementById("btn-download").addEventListener("click", async ()=>{
-  try { const url = await renderCard(); const a=document.createElement("a"); a.download="rewire-brief.png"; a.href=url; a.click(); showToast("Brief downloaded ✓"); }
+  try { const url = await renderCard(); const a=document.createElement("a"); a.download="rewire-card.png"; a.href=url; a.click(); showToast("Card downloaded ✓"); }
   catch(e){ console.error(e); showToast("Could not generate the image. Try again."); }
 });
-document.getElementById("btn-copy").addEventListener("click", async ()=>{
-  try { await navigator.clipboard.writeText(briefText()); showToast("Brief copied as text ✓"); }
-  catch(e){ showToast("Could not copy. Select the text and copy it manually."); }
-});
-document.getElementById("btn-mail").addEventListener("click", ()=>{
-  location.href = "mailto:?subject=" + encodeURIComponent("Rewire brief"+(S.processName?": "+S.processName:"")) + "&body=" + encodeURIComponent(briefText());
+
+const EMAIL_FLOW_URL = "https://defaultd3113834f50947508faf7c92d55114.9c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/00/workflows/0e8d1eda82174e97bdbba685fbba3b4c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1B9GycjWEveSukZDZIcr963pR2mLJdC6hi1lwR3PHJU";
+const MAX_EMAILS_PER_VISIT = 3;
+const emailBtn = document.getElementById("btn-email"), dlg = document.getElementById("email-dlg");
+const emailInput = document.getElementById("email-input"), emailErr = document.getElementById("email-err"), sendBtn = document.getElementById("email-send");
+if (EMAIL_FLOW_URL) emailBtn.hidden = false;
+emailBtn.addEventListener("click",()=>{ emailErr.textContent=""; dlg.showModal(); emailInput.focus(); });
+document.getElementById("email-cancel").addEventListener("click",()=>dlg.close());
+document.getElementById("email-form").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const email = emailInput.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { emailErr.textContent = "Please check the email address."; return; }
+  // a bot filled the hidden field: act as if it worked, send nothing
+  if (document.getElementById("email-hp").value) { dlg.close(); showToast("Card sent ✓"); return; }
+  const sent = +(sessionStorage.getItem("rewireEmailsSent") || 0);
+  if (sent >= MAX_EMAILS_PER_VISIT) { emailErr.textContent = "You have already sent this card a few times. Please use Download instead."; return; }
+  sendBtn.disabled = true; sendBtn.textContent = "Sending…"; emailErr.textContent = "";
+  try {
+    const dataUrl = await renderCard();
+    const res = await fetch(EMAIL_FLOW_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      // no participant name here, so the email opens "Hi there,"; the cardId marks the row in Excel as a rewire card
+      body: JSON.stringify({ email, name: "", statement: statementText(), cardId: "rewire-" + MODE + ":" + briefId, image: dataUrl.split(",")[1] })
+    });
+    if (!res.ok) throw new Error("flow returned " + res.status);
+    sessionStorage.setItem("rewireEmailsSent", String(sent + 1));
+    dlg.close();
+    showToast("Your card is on its way to " + email + ". It can take up to an hour.");
+  } catch (err) { console.error(err); emailErr.textContent = "Could not send the card. Please try again, or use Download."; }
+  finally { sendBtn.disabled = false; sendBtn.textContent = "Send"; }
 });
 
 /* ---------------- persistence ---------------- */
@@ -763,7 +815,7 @@ async function doSave(){
 nameInput.value = S.processName;
 uid = 1000 + [...S.tasks, ...S.constraints, ...S.rebundle].length;
 if (S.tasks.length || S.constraints.length || S.rebundle.length){ renderTasks(); renderConstraints(); renderRebundle(); }
-document.querySelectorAll("#statement .blank[data-field], .oval[data-field]").forEach((el)=>{ el.textContent = S[el.dataset.field] || ""; });
+document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{ el.textContent = S[el.dataset.field] || ""; });
 if (procEl){
   // keep the participant's own wording; otherwise follow step 1
   const auto = !S.subject || S.subject === R.shortSubject(S.processName);

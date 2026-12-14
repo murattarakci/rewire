@@ -11,8 +11,7 @@ courses through two modes. No build step, no dependencies, vanilla HTML/CSS/JS t
 | Process (default) | `https://murattarakci.github.io/rewire/` | AISI: tables rewire a process ("Our ___ process is not ___, but ___.") |
 | Job | `https://murattarakci.github.io/rewire/?mode=job` | Leaders rewire their own role ("As a leader, my job is not ___, but ___.") |
 
-Every mode-specific string (header, step 1 question, hints, placeholders, the step 5 line and its
-three closing fields) lives in `modes.js`. To add a mode, add one entry to `MODES` there and link to
+Every mode-specific string (header, step 1 question, hints, placeholders, the step 5 line) lives in `modes.js`. To add a mode, add one entry to `MODES` there and link to
 `?mode=<key>`. An unknown `mode` falls back to process mode.
 
 ### The mode switch in the Facilitator View
@@ -56,10 +55,13 @@ Example for a cohort: `index.html?mode=job&cohort=LTAIS-DEC` for participants, a
    seeds a working row above; **Select to merge** turns on a click-to-multi-select mode (no fiddly
    drag targeting needed) — pick 2+ chips, press **Merge selected**, and they combine into one role.
    A live counter ("6 → 4") makes the task-vs-architecture distinction visible.
-5. **Outcome** — the payoff line from the mode's template, styled like the LTAIS leadership card,
-   plus three closing fields. Process mode: "Our [subject] process is not ___, but ___.", where the
+5. **Outcome** — the payoff line from the mode's template, styled like the LTAIS leadership card.
+   Process mode: "Our [subject] process is not ___, but ___.", where the
    subject follows step 1 until someone types in it. Job mode: "As a leader, my job is not ___, but
-   ___." with the role as the card's heading. Download as PNG, copy as text, or email it.
+   ___." with the role as the card's heading. One "Email or download" button, the same as on the LTAIS card page: download the card as a PNG, or
+   email it. Email goes through the LTAIS Power Automate flow (see `EMAIL-SETUP.md` in the LTAIS repo):
+   it sends from the IMD mailbox and logs the address in the same Excel file, with a `CardId` that
+   starts with `rewire-`.
 
 State autosaves to Firestore (debounced) as the table works, so the facilitator view updates live —
 participants don't need to reach the outcome screen for the table to show up. Each brief saves its
@@ -74,8 +76,8 @@ clears both and starts a new brief.
 Password-gated (`facilitator.html`). Lists every brief live, sorted by semantic **contrast** between
 the "not" and "but" blanks — the same in-browser MiniLM embedding technique as LTAIS — so the sharpest
 statements surface first. Each row also shows a progress line ("6 tasks · 2 constraints · 4 rebundled").
-Click a brief to open it full-screen: the statement large, plus the task/constraint/rebundle chips and
-the three closing fields, for use during the group debrief.
+Click a brief to open it full-screen: the statement large, plus the task/constraint/rebundle chips,
+for use during the group debrief. Older briefs that answered the three closing questions still show them.
 
 Each line is built from the brief's own mode, so process and job briefs can sit in one list. Briefs
 saved before modes existed have no `mode`: they show as process briefs, with the subject taken from

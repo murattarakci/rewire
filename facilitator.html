@@ -206,9 +206,8 @@ function openBig(b) {
     ["Tasks (unbundled)", taskChips || '<span class="v empty">none yet</span>', 1],
     ["Constraints", constrChips || '<span class="v empty">none yet</span>', 1],
     ["Rebundled into", rebChips || '<span class="v empty">none yet</span>', 1],
-    [modeOf(b).fields.change.label, b.change ? esc(b.change) : "", 0],
-    [modeOf(b).fields.know.label, b.know ? esc(b.know) : "", 0],
-    [modeOf(b).fields.notyet.label, b.notyet ? esc(b.notyet) : "", 0]
+    // The card no longer asks these three; show them only for briefs that answered them.
+    ...["change", "know", "notyet"].filter((k) => b[k]).map((k) => [modeOf(b).fields[k].label, esc(b[k]), 0])
   ];
   document.getElementById("big-detail").innerHTML = F.map(([l, v, wide]) => {
     const isChips = typeof v === "string" && v.includes("chip");

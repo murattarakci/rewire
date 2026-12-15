@@ -2,6 +2,11 @@
 // To add a mode, add one entry to MODES; ?mode=<key> then selects it, and the
 // Facilitator View's "Participant page" switch lists it.
 // Strings marked "html" may contain markup; all others are plain text.
+// Optional keys (a mode without them keeps the default wording and behaviour):
+//   hint2     html, replaces the step 2 instructions
+//   taskGoal  number; once there are this many tasks, step 2 shows goalNote
+//   goalNote  plain text shown under the tasks once taskGoal is reached
+//   doneNote  html, a box above the step 5 card with a "Copy" button that copies the line
 //
 // The step 5 line is a template. Literal text becomes editable text on the
 // card; {subject}, {not} and {but} become the blue blanks. {subject} is the
@@ -34,7 +39,11 @@
       q1: "As a leader, which role are you rewiring?",
       hint1: "Your own role. Name it in a few words.",
       placeholder1: "e.g. Team leader",
-      hint3: "A constraint is not a task. It is the reason anyone needs a person for a task. Add one below, then drag the tasks that rest on it onto it, or press <strong>Link</strong> and click them.", // html
+      hint2: "Add the <strong>three tasks</strong> that took most of your time last week. Three is enough for today. <strong>Click</strong> a task to say who could do it: Human (only you), AI assists, or AI does. <strong>Double-click</strong> to rename it.", // html
+      taskGoal: 3,
+      goalNote: "Three tasks: that is enough for today. Press Next.",
+      hint3: "For each task, ask: <strong>why does anyone need a person for this?</strong> Write that reason in one or two words and add it below. Click the reason to say what AI does to it: <strong>eroded</strong> (the reason is gone), <strong>endures</strong> (it is still there) or <strong>emerges</strong> (it is new, because of AI). Then press <strong>Link</strong> and click the task it belongs to.<span class=\"hint-example\">Example, hiring. Reading 200 CVs used to take a week: <strong>Reading time</strong> is eroded. You still need the one person who fits your team: <strong>Team fit</strong> endures. Every CV now looks polished: <strong>Telling real from polished</strong> emerges.</span>", // html
+      doneNote: "<strong>Done for today</strong> once your line is written. Press <strong>Copy</strong> and paste your line in the chat.", // html
       afterLabel: "After: your rebundled job",
       counterTail: "in your rebundled job",
       line: "As a leader, my job is not {not}, but {but}.",

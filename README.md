@@ -14,6 +14,11 @@ courses through two modes. No build step, no dependencies, vanilla HTML/CSS/JS t
 Every mode-specific string (header, step 1 question, hints, placeholders, the step 5 line) lives in `modes.js`. To add a mode, add one entry to `MODES` there and link to
 `?mode=<key>`. An unknown `mode` falls back to process mode.
 
+Job mode also guides a live session: step 2 asks for three tasks and says so once there are three,
+step 3 explains constraints in plain words with a hiring example, and step 5 shows a "Done for today"
+box with a **Copy** button that copies the line, ready to paste into the chat. These come from optional
+keys in `modes.js` (`hint2`, `taskGoal`, `goalNote`, `doneNote`); process mode has none of them and reads as before.
+
 ### The mode switch in the Facilitator View
 
 The header of `facilitator.html` has a **Participant page: Process | Job** switch. Pick Job before a

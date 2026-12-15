@@ -127,6 +127,12 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .lane.linking .chip { box-shadow:0 0 0 2px rgba(252,107,39,0.0); }
   .lane.linking .chip.linkable { cursor:pointer; box-shadow:0 0 0 2px rgba(252,107,39,0.35); }
   .chip.linked { box-shadow:0 0 0 3px #FC6B27; }
+  .goal-note { font-size:14px; font-weight:600; color:var(--blue); margin-top:14px; }
+  .hint-example { display:block; margin-top:12px; padding:10px 14px; border-radius:10px; background:var(--white); font-size:14px; }
+  .done-note { max-width:760px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    background:var(--white); border:1.5px solid var(--blue); border-radius:14px; padding:12px 16px; margin-bottom:14px; font-size:14.5px; font-weight:300; }
+  .done-note strong { font-weight:600; }
+  .done-note .btn { padding:9px 22px; font-size:14px; }
   .link-banner { display:none; background:#FC6B27; color:var(--white); font-size:13px; font-weight:600; padding:9px 16px; border-radius:10px; margin-bottom:14px; }
   .link-banner.show { display:block; }
 
@@ -219,7 +225,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 
   <section class="screen" id="screen-1" hidden>
     <h1 class="q">Unbundle it into tasks</h1>
-    <p class="hint">Type a task and press Enter, or paste a list separated by commas or semicolons. <strong>Click</strong> a task to set who does it. <strong>Double-click</strong> to rename. Use the arrows to reorder, or drag it.</p>
+    <p class="hint" id="hint2">Type a task and press Enter, or paste a list separated by commas or semicolons. <strong>Click</strong> a task to set who does it. <strong>Double-click</strong> to rename. Use the arrows to reorder, or drag it.</p>
     <div class="addbar"><input id="taskInput" placeholder="Add a task…"><button id="taskAdd">Add</button>
       <span class="note">Enter adds one. A comma or semicolon list adds several at once. Use the arrows on a chip to reorder, or drag it.</span></div>
     <div class="legend">
@@ -228,6 +234,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
       <span><span class="sw" style="background:#005DC4"></span>AI does</span>
     </div>
     <div class="lane empty" id="taskLane"></div>
+    <p class="goal-note" id="goalNote" hidden></p>
   </section>
 
   <section class="screen" id="screen-2" hidden>
@@ -265,6 +272,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   </section>
 
   <section class="screen" id="screen-4" hidden>
+    <div class="done-note" id="doneNote" hidden><span id="doneText"></span><button class="btn" id="btn-copyline">Copy</button></div>
     <div class="card-wrap">
       <div id="card">
         <div class="card-top">
@@ -342,6 +350,14 @@ const COHORT = (params.get("cohort") || "").trim().slice(0, 64);
 document.querySelectorAll("[data-m]").forEach((el)=>{ el.textContent = M[el.dataset.m]; });
 document.querySelectorAll("[data-m-html]").forEach((el)=>{ el.innerHTML = M[el.dataset.mHtml]; });
 document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.dataset.mPh]; });
+// optional per-mode extras (see modes.js); without them the page reads as before
+if (M.hint2) document.getElementById("hint2").innerHTML = M.hint2;
+if (M.doneNote){ document.getElementById("doneText").innerHTML = M.doneNote; document.getElementById("doneNote").hidden = false; }
+function updateGoal(){
+  const g = document.getElementById("goalNote");
+  const on = !!(M.taskGoal && S.tasks.length >= M.taskGoal);
+  g.hidden = !on; g.textContent = on ? (M.goalNote || "") : "";
+}
 
 // Build the step 5 line from the template: literal text becomes editable text,
 // {subject}/{not}/{but} become the blanks. Spaces at the edge of a literal stay
@@ -566,6 +582,7 @@ function dropReorder(list, draggedId, targetId, before){
   list.splice(before?to:to+1, 0, moved);
 }
 function renderTasks(){
+  updateGoal();
   [taskLane, taskLane2].forEach((lane)=>{
     if (!lane) return;
     lane.innerHTML=""; lane.classList.toggle("empty", S.tasks.length===0);
@@ -764,6 +781,26 @@ menu.addEventListener("click",()=>setMenu(false));
 document.addEventListener("click",(e)=>{ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
 document.addEventListener("keydown",(e)=>{ if (e.key==="Escape") setMenu(false); });
 
+// Copy the line. The older execCommand route runs first, inside the click, because it also works
+// where the Clipboard API is blocked (some company browsers, pages inside a frame); the API is the backup.
+function copyLegacy(text){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", "");
+  ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+  ta.remove();
+  return ok;
+}
+document.getElementById("btn-copyline").addEventListener("click", async ()=>{
+  const text = statementText();
+  let ok = copyLegacy(text);
+  if (!ok && navigator.clipboard && navigator.clipboard.writeText){
+    try { await navigator.clipboard.writeText(text); ok = true; } catch(e){ ok = false; }
+  }
+  showToast(ok ? "Line copied. Paste it in the chat ✓" : "Could not copy. Select the line and copy it manually.");
+});
 document.getElementById("btn-download").addEventListener("click", async ()=>{
   try { const url = await renderCard(); const a=document.createElement("a"); a.download="rewire-card.png"; a.href=url; a.click(); showToast("Card downloaded ✓"); }
   catch(e){ console.error(e); showToast("Could not generate the image. Try again."); }

@@ -15,9 +15,8 @@ Every mode-specific string (header, step 1 question, hints, placeholders, the st
 `?mode=<key>`. An unknown `mode` falls back to process mode.
 
 Job mode also guides a live session: step 2 asks for three tasks and says so once there are three,
-step 3 explains constraints in plain words with a hiring example, and step 5 shows a "Done for today"
-box with a **Copy** button that copies the line, ready to paste into the chat. These come from optional
-keys in `modes.js` (`hint2`, `taskGoal`, `goalNote`, `doneNote`); process mode has none of them and reads as before.
+and step 3 explains constraints in plain words with a hiring example. These come from optional
+keys in `modes.js` (`hint2`, `taskGoal`, `goalNote`); process mode has none of them and reads as before.
 
 ### The mode switch in the Facilitator View
 
@@ -63,8 +62,8 @@ Example for a cohort: `index.html?mode=job&cohort=LTAIS-DEC` for participants, a
 5. **Outcome** — the payoff line from the mode's template, styled like the LTAIS leadership card.
    Process mode: "Our [subject] process is not ___, but ___.", where the
    subject follows step 1 until someone types in it. Job mode: "As a leader, my job is not ___, but
-   ___." with the role as the card's heading. One "Email or download" button, the same as on the LTAIS card page: download the card as a PNG, or
-   email it. Email goes through the LTAIS Power Automate flow (see `EMAIL-SETUP.md` in the LTAIS repo):
+   ___." with the role as the card's heading. One "Email or download" button, the same as on the LTAIS card page: download the card as a PNG,
+   email it, or **Copy** the line as text (for pasting into a chat). Email goes through the LTAIS Power Automate flow (see `EMAIL-SETUP.md` in the LTAIS repo):
    it sends from the IMD mailbox and logs the address in the same Excel file, with a `CardId` that
    starts with `rewire-`.
 

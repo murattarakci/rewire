@@ -6,7 +6,6 @@
 //   hint2     html, replaces the step 2 instructions
 //   taskGoal  number; once there are this many tasks, step 2 shows goalNote
 //   goalNote  plain text shown under the tasks once taskGoal is reached
-//   doneNote  html, a box above the step 5 card with a "Copy" button that copies the line
 //
 // The step 5 line is a template. Literal text becomes editable text on the
 // card; {subject}, {not} and {but} become the blue blanks. {subject} is the
@@ -43,7 +42,6 @@
       taskGoal: 3,
       goalNote: "Three tasks: that is enough for today. Press Next.",
       hint3: "For each task, ask: <strong>why does anyone need a person for this?</strong> Write that reason in one or two words and add it below. Click the reason to say what AI does to it: <strong>eroded</strong> (the reason is gone), <strong>endures</strong> (it is still there) or <strong>emerges</strong> (it is new, because of AI). Then press <strong>Link</strong> and click the task it belongs to.<span class=\"hint-example\">Example, hiring. Reading 200 CVs used to take a week: <strong>Reading time</strong> is eroded. You still need the one person who fits your team: <strong>Team fit</strong> endures. Every CV now looks polished: <strong>Telling real from polished</strong> emerges.</span>", // html
-      doneNote: "<strong>Done for today</strong> once your line is written. Press <strong>Copy</strong> and paste your line in the chat.", // html
       afterLabel: "After: your rebundled job",
       counterTail: "in your rebundled job",
       line: "As a leader, my job is not {not}, but {but}.",

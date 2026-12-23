@@ -132,7 +132,6 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .lane.linking .chip { box-shadow:0 0 0 2px rgba(252,107,39,0.0); }
   .lane.linking .chip.linkable { cursor:pointer; box-shadow:0 0 0 2px rgba(252,107,39,0.35); }
   .chip.linked { box-shadow:0 0 0 3px #FC6B27; }
-  .goal-note { font-size:14px; font-weight:600; color:var(--blue); margin-top:14px; }
   .link-banner { display:none; background:#FC6B27; color:var(--white); font-size:13px; font-weight:600; padding:9px 16px; border-radius:10px; margin-bottom:14px; }
   .link-banner.show { display:block; }
 
@@ -156,22 +155,26 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .tip.left::before { content:""; position:absolute; left:-7px; top:50%; transform:translateY(-50%); border:7px solid transparent; border-left:none; border-right-color:#FC6B27; }
   .tip.down { margin:0 0 12px; }
   .tip.down::before { content:""; position:absolute; bottom:-7px; left:28px; border:7px solid transparent; border-bottom:none; border-top-color:#FC6B27; }
-  details.why { max-width:640px; margin:-16px 0 24px; }
-  details.why summary { display:inline-flex; align-items:center; gap:7px; cursor:pointer; list-style:none; font-size:13.5px; font-weight:600; color:var(--blue); }
-  details.why summary::-webkit-details-marker { display:none; }
-  details.why summary::before { content:"?"; display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; border-radius:50%;
-    border:1.5px solid var(--blue); font-size:11px; font-weight:700; }
-  details.why[open] summary { margin-bottom:8px; }
-  details.why .why-body { background:var(--white); border-radius:10px; padding:12px 16px; font-size:14px; font-weight:300; color:#3a4066; line-height:1.5; }
-  details.why .why-body p + p { margin-top:10px; padding-top:10px; border-top:1px dashed var(--hair); }
-  details.why .why-body strong { font-weight:600; color:var(--navy); }
+  /* the ? at the end of a step's instructions opens the why and an example right below them */
+  .why-q { display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; padding:0; margin-left:1px; border-radius:50%;
+    border:1.5px solid var(--blue); background:transparent; color:var(--blue); font-family:inherit; font-size:11.5px; font-weight:700; line-height:1;
+    cursor:pointer; vertical-align:1px; }
+  .why-q:hover, .why-q[aria-expanded="true"] { background:var(--blue); color:var(--white); }
+  .why-body { max-width:640px; margin:-14px 0 24px; background:var(--white); border-radius:10px; padding:12px 16px; font-size:14px; font-weight:300; color:#3a4066; line-height:1.5; }
+  .why-body p + p { margin-top:10px; padding-top:10px; border-top:1px dashed var(--hair); }
+  .why-body strong { font-weight:600; color:var(--navy); }
+  /* step 5: once the line is filled in, a question under the card; its ? opens an example */
+  .sharpen { width:100%; max-width:760px; margin-top:16px; }
+  .tip.up::before { content:""; position:absolute; top:-7px; left:28px; border:7px solid transparent; border-top:none; border-bottom-color:#FC6B27; }
+  .tip .tip-q { width:22px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
+  .tip .tip-q:hover, .tip .tip-q[aria-expanded="true"] { background:var(--white); color:#FC6B27; }
+  .sharpen .why-body { margin:10px 0 0; }
 
   /* rebundle */
   .before-wrap .chip { opacity:0.55; cursor:default; }
   .before-wrap .chip .del { display:none !important; }
   .counter { font-size:13px; color:var(--mid); margin:14px 0 4px; }
   .counter b { color:var(--navy); }
-  .copy-btn { font-family:inherit; font-size:13.5px; font-weight:600; padding:9px 16px; border-radius:999px; border:2px solid var(--blue); background:transparent; color:var(--blue); cursor:pointer; margin-bottom:14px; }
 
   /* ---------- outcome ---------- */
   .card-wrap { width:100%; max-width:760px; margin-top:6px; }
@@ -256,14 +259,14 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   <section class="screen" id="screen-0">
     <h1 class="q" data-m="q1"></h1>
     <p class="hint" data-m="hint1"></p>
-    <details class="why" data-why="0"><summary>Why this step?</summary><div class="why-body"></div></details>
+    <div class="why-body" data-why="0" hidden></div>
     <input class="name-input" id="processName" data-m-ph="placeholder1" spellcheck="true">
   </section>
 
   <section class="screen" id="screen-1" hidden>
     <h1 class="q">Unbundle it into tasks</h1>
     <p class="hint" id="hint2">Type a task and press Enter, or paste a list separated by commas or semicolons. Point at a task to choose who does it: <strong>Human</strong>, <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> to rename.</p>
-    <details class="why" data-why="1"><summary>Why this step?</summary><div class="why-body"></div></details>
+    <div class="why-body" data-why="1" hidden></div>
     <div class="addbar"><input id="taskInput" placeholder="Add a task…"><button id="taskAdd">Add</button>
       <span class="note">Enter adds one. A comma or semicolon list adds several at once. To move a task, point at it and use the arrows, or drag it.</span></div>
     <div class="legend">
@@ -272,13 +275,12 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
       <span><span class="sw" style="background:#005DC4"></span>AI does</span>
     </div>
     <div class="lane empty" id="taskLane"></div>
-    <p class="goal-note" id="goalNote" hidden></p>
   </section>
 
   <section class="screen" id="screen-2" hidden>
     <h1 class="q">Find the constraints</h1>
     <p class="hint" data-m-html="hint3"></p>
-    <details class="why" data-why="2"><summary>Why this step?</summary><div class="why-body"></div></details>
+    <div class="why-body" data-why="2" hidden></div>
     <div class="lane-label">The tasks (for reference)</div>
     <div class="lane empty" id="taskLane2"></div>
     <p class="link-banner" id="linkBanner">Linking mode: click the tasks above that this constraint sits under. Click <b>Link</b> again to finish.</p>
@@ -295,10 +297,9 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 
   <section class="screen" id="screen-3" hidden>
     <h1 class="q">Rebundle</h1>
-    <p class="hint">Your original tasks are frozen below for reference. Build the new arrangement above them. Drag a task onto another to merge them, or select two or more and press <strong>Merge</strong>. Add new tasks for what is emerging. Delete what is gone.</p>
-    <details class="why" data-why="3"><summary>Why this step?</summary><div class="why-body"></div></details>
+    <p class="hint">Your tasks are copied below, ready to rework. Drag a task onto another to merge them, or select two or more and press <strong>Merge</strong>. Add new tasks for what is emerging. Delete what is gone. Your original tasks stay at the bottom, unchanged.</p>
+    <div class="why-body" data-why="3" hidden></div>
     <div class="lane-label" data-m="afterLabel"></div>
-    <button class="copy-btn" id="copyBefore">Copy tasks from before to start</button>
     <div class="addbar"><input id="rebInput" placeholder="Add a new task or role…"><button id="rebAdd">Add</button></div>
     <div class="mode-row">
       <button class="mode-btn" id="mergeMode">Select to merge</button>
@@ -329,6 +330,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
         </div>
       </div>
     </div>
+    <div class="sharpen" id="sharpen" hidden></div>
     <div class="actions">
       <div class="menu-wrap">
         <button class="btn" id="btn-menu" aria-haspopup="true" aria-expanded="false">
@@ -400,12 +402,20 @@ document.querySelectorAll("[data-m-html]").forEach((el)=>{ el.innerHTML = M[el.d
 document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.dataset.mPh]; });
 // optional per-mode extras (see modes.js); without them the page reads as before
 if (M.hint2) document.getElementById("hint2").innerHTML = M.hint2;
-// "Why this step?" under each step's instructions; a mode without M.why shows none
-document.querySelectorAll("details.why").forEach((d)=>{
-  const i = +d.dataset.why, t = M.why && M.why[i], ex = M.example && M.example[i];
-  if (!t){ d.remove(); return; }
-  d.querySelector("summary").textContent = ex ? "Why this step, with an example" : "Why this step?";
-  d.querySelector(".why-body").innerHTML = "<p>" + t + "</p>" + (ex ? "<p><strong>Example.</strong> " + ex + "</p>" : "");
+// a ? at the end of each step's instructions opens the why and an example right below them;
+// a mode without M.why shows none
+document.querySelectorAll(".why-body[data-why]").forEach((body)=>{
+  const i = +body.dataset.why, t = M.why && M.why[i], ex = M.example && M.example[i];
+  if (!t){ body.remove(); return; }
+  body.id = "why" + i;
+  body.innerHTML = "<p>" + t + "</p>" + (ex ? "<p><strong>Example.</strong> " + ex + "</p>" : "");
+  const q = document.createElement("button");
+  q.type = "button"; q.className = "why-q"; q.textContent = "?";
+  q.title = ex ? "Why this step, with an example" : "Why this step";
+  q.setAttribute("aria-label", q.title);
+  q.setAttribute("aria-controls", body.id); q.setAttribute("aria-expanded", "false");
+  q.addEventListener("click", ()=>{ body.hidden = !body.hidden; q.setAttribute("aria-expanded", String(!body.hidden)); });
+  body.previousElementSibling.append(" ", q);   // the step's instructions
 });
 // one-time tips: once used or closed, they stay away on this device
 const tipsDone = new Set();
@@ -417,11 +427,6 @@ function makeTip(html, cls, onClose){
   const b = document.createElement("button"); b.type = "button"; b.textContent = "Got it";
   b.addEventListener("click",(e)=>{ e.stopPropagation(); onClose(); });
   t.append(s, b); return t;
-}
-function updateGoal(){
-  const g = document.getElementById("goalNote");
-  const on = !!(M.taskGoal && S.tasks.length >= M.taskGoal);
-  g.hidden = !on; g.textContent = on ? (M.goalNote || "") : "";
 }
 
 // Build the step 5 line from the template: literal text becomes editable text,
@@ -490,6 +495,7 @@ let savedStep = 0;
 if (saved){
   ["processName","subject","cohort","rewire_not","rewire_but","change","know","notyet"].forEach((k)=>{ if (typeof saved[k]==="string") S[k] = saved[k]; });
   ["tasks","constraints","rebundle"].forEach((k)=>{ if (Array.isArray(saved[k])) S[k] = saved[k]; });
+  if (Array.isArray(saved.rebFrom)) S.rebFrom = saved.rebFrom;
   if (COHORT) S.cohort = COHORT;
   if (!HAS_SUBJECT) delete S.subject;
   savedStep = Math.min(4, Math.max(0, +saved.step || 0));
@@ -521,6 +527,7 @@ function showStep(i){
   document.getElementById("navBack").disabled = i===0;
   const nextBtn = document.getElementById("navNext");
   nextBtn.style.visibility = i===4 ? "hidden" : "visible";
+  if (i===3){ if (syncRebundle()) scheduleSave(); renderRebundle(); }
   if (i===4) renderOutcome();
   if (typeof saveLocal === "function" && S) saveLocal();
   window.scrollTo({top:0, behavior:"instant"});
@@ -674,7 +681,6 @@ function dropReorder(list, draggedId, targetId, before){
   list.splice(before?to:to+1, 0, moved);
 }
 function renderTasks(){
-  updateGoal();
   [taskLane, taskLane2].forEach((lane)=>{
     if (!lane) return;
     lane.innerHTML=""; lane.classList.toggle("empty", S.tasks.length===0);
@@ -778,10 +784,21 @@ function renderConstraints(){
 /* ================= REBUNDLE (screen 3) ================= */
 const rebLane = document.getElementById("rebLane");
 const beforeLane = document.getElementById("beforeLane");
-document.getElementById("copyBefore").addEventListener("click", ()=>{
-  S.rebundle = S.tasks.map((t)=>({ id:newId(), label:t.label, status:t.status }));
-  renderRebundle(); scheduleSave();
-});
+// Step 4 starts from a copy of the step 2 tasks, the way step 3 shows them. A task added in step 2
+// later joins the copy the next time step 4 opens; a task deleted here stays deleted.
+// S.rebFrom lists the step 2 tasks already copied.
+function syncRebundle(){
+  // work saved before the copy was automatic: treat today's tasks as copied, so nothing doubles
+  if (!Array.isArray(S.rebFrom)) S.rebFrom = S.rebundle.length ? S.tasks.map((t)=>t.id) : [];
+  let added = false;
+  S.tasks.forEach((t)=>{
+    if (S.rebFrom.includes(t.id)) return;
+    S.rebundle.push({ id:newId(), label:t.label, status:t.status });
+    S.rebFrom.push(t.id); added = true;
+  });
+  S.rebFrom = S.rebFrom.filter((id)=> S.tasks.some((t)=>t.id===id));
+  return added;
+}
 document.getElementById("rebAdd").addEventListener("click", ()=>{
   const inp = document.getElementById("rebInput");
   if (inp.value.trim()){ splitItems(inp.value).forEach((label)=> S.rebundle.push({id:newId(),label,status:"human"})); inp.value=""; renderRebundle(); scheduleSave(); }
@@ -860,8 +877,26 @@ if (procEl){
   });
   procEl.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); procEl.blur(); } });
 }
+// Once both blanks are filled in, a question shows under the card (M.sharpen). Its ? opens an example.
+const sharpen = document.getElementById("sharpen");
+(function buildSharpen(){
+  if (!M.sharpen){ sharpen.remove(); return; }
+  const tip = document.createElement("div"); tip.className = "tip up";
+  const s = document.createElement("span"); s.innerHTML = M.sharpen;
+  tip.append(s);
+  if (M.sharpenExample){
+    const ex = document.createElement("div"); ex.className = "why-body"; ex.id = "sharpenEx"; ex.hidden = true;
+    ex.innerHTML = "<p><strong>Example.</strong> " + M.sharpenExample + "</p>";
+    const q = document.createElement("button"); q.type = "button"; q.className = "tip-q"; q.textContent = "?";
+    q.title = "See an example"; q.setAttribute("aria-label", q.title);
+    q.setAttribute("aria-controls", ex.id); q.setAttribute("aria-expanded", "false");
+    q.addEventListener("click", ()=>{ ex.hidden = !ex.hidden; q.setAttribute("aria-expanded", String(!ex.hidden)); });
+    tip.append(q); sharpen.append(tip, ex);
+  } else sharpen.append(tip);
+})();
+function updateSharpen(){ if (sharpen.isConnected) sharpen.hidden = !(S.rewire_not && S.rewire_but); }
 document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{
-  el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.trim(); scheduleSave(); });
+  el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.trim(); updateSharpen(); scheduleSave(); });
   el.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); el.blur(); } });
 });
 
@@ -964,6 +999,7 @@ nameInput.value = S.processName;
 uid = 1000 + [...S.tasks, ...S.constraints, ...S.rebundle].length;
 if (S.tasks.length || S.constraints.length || S.rebundle.length){ renderTasks(); renderConstraints(); renderRebundle(); }
 document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{ el.textContent = S[el.dataset.field] || ""; });
+updateSharpen();
 if (procEl){
   // keep the participant's own wording; otherwise follow step 1
   const auto = !S.subject || S.subject === R.shortSubject(S.processName);

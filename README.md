@@ -14,9 +14,9 @@ courses through two modes. No build step, no dependencies, vanilla HTML/CSS/JS t
 Every mode-specific string (header, step 1 question, hints, placeholders, the step 5 line) lives in `modes.js`. To add a mode, add one entry to `MODES` there and link to
 `?mode=<key>`. An unknown `mode` falls back to process mode.
 
-Job mode also guides a live session: step 2 asks for three tasks and says so once there are three,
-and step 3 explains constraints in plain words. These come from optional
-keys in `modes.js` (`hint2`, `taskGoal`, `goalNote`); process mode has none of them and reads as before.
+Job mode has its own instructions for steps 2 and 3 (`hint2` and `hint3` in `modes.js`): step 2 asks
+for the tasks that took most of last week, with "less is more" instead of a fixed number, and step 3
+explains constraints in plain words.
 
 For people who use the tool alone, both modes also have:
 - choices on every task (**Human**, **AI assists**, **AI does**; steps 2 and 4), in a toolbar with the
@@ -25,9 +25,12 @@ For people who use the tool alone, both modes also have:
 - two tips that show once per device and go away after the first use or **Got it**: press **Link**
   (step 3) and drag a task onto another to merge (step 4); they are stored as `rewire:tip:link` and
   `rewire:tip:merge` in localStorage;
-- a **Why this step, with an example** link under the instructions of steps 1 to 4, from the `why`
-  and `example` keys in `modes.js`. The examples follow one case through the steps: a hiring manager
-  (job mode) and customer service (process mode).
+- a **?** at the end of the instructions of steps 1 to 4 that opens the why and an example, from the
+  `why` and `example` keys in `modes.js`. The examples follow one case through the steps: a hiring
+  manager (job mode) and customer service (process mode);
+- on step 5, once both blanks are filled in, an orange question under the card (`sharpen`): could a
+  leader in another company sign the line unchanged? Its **?** opens a too-general and a specific
+  example (`sharpenExample`).
 
 ### The mode switch in the Facilitator View
 
@@ -66,8 +69,9 @@ Example for a cohort: `index.html?mode=job&cohort=LTAIS-DEC` for participants, a
    tasks) and live in their own lane. Mark each constraint eroded / endures / emerges with the buttons on it. Press
    **Link** on a constraint, then click the task(s) above it that it sits under — the constraint
    attaches by task ID, so it stays correctly linked even if tasks are later reordered.
-4. **Rebundle** — the original unbundled tasks are frozen below for reference. "Copy tasks from before"
-   seeds a working row above; **Select to merge** turns on a click-to-multi-select mode (no fiddly
+4. **Rebundle** — the step 2 tasks are copied into a working row automatically (a task added in step 2
+   later joins the copy; one deleted here stays deleted), and the originals stay frozen below for
+   reference. **Select to merge** turns on a click-to-multi-select mode (no fiddly
    drag targeting needed) — pick 2+ chips, press **Merge selected**, and they combine into one role.
    A live counter ("6 → 4") makes the task-vs-architecture distinction visible.
 5. **Outcome** — the payoff line from the mode's template, styled like the LTAIS leadership card.

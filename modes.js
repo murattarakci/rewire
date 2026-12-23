@@ -4,10 +4,10 @@
 // Strings marked "html" may contain markup; all others are plain text.
 // Optional keys (a mode without them keeps the default wording and behaviour):
 //   hint2     html, replaces the step 2 instructions
-//   taskGoal  number; once there are this many tasks, step 2 shows goalNote
-//   goalNote  plain text shown under the tasks once taskGoal is reached
-//   why       four html strings, steps 1 to 4, behind a "Why this step" link under the instructions
+//   why       four html strings, steps 1 to 4, behind a ? at the end of the instructions
 //   example   four html strings, steps 1 to 4, shown under the why text in the same panel
+//   sharpen   html; step 5 shows it under the card once both blanks are filled in
+//   sharpenExample  html, behind the ? in that question
 //
 // The step 5 line is a template. Literal text becomes editable text on the
 // card; {subject}, {not} and {but} become the blue blanks. {subject} is the
@@ -37,6 +37,8 @@
       hint3: "A constraint is not a task. It is what limits the value this process can create. Add one below, then drag the task(s) it sits under onto it, or press <strong>Link</strong> and click them.", // html
       afterLabel: "After: your rebundled process",
       counterTail: "in the rebundled process",
+      sharpen: "Could another company use your line unchanged? Then make it more specific.", // html
+      sharpenExample: "Too general: not <strong>doing admin</strong>, but <strong>serving customers</strong>. Specific: not <strong>answering every chat</strong>, but <strong>calling back every angry customer the same day</strong>.", // html
       line: "Our {subject} process is not {not}, but {but}.",
       blanks: { subject: "customer service", not: "automating the chat", but: "caring for our customers well" },
       fields: {
@@ -52,8 +54,7 @@
       q1: "As a leader, which role are you rewiring?",
       hint1: "Your own role. Name it in a few words.",
       placeholder1: "e.g. Team leader",
-      hint2: "Add the <strong>three tasks</strong> that took most of your time last week. Three is enough for today. Point at a task to choose who could do it: <strong>Human</strong> (only you), <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> a task to rename it.", // html
-      taskGoal: 3,
+      hint2: "Add the tasks that took most of your time last week. <strong>Less is more</strong>: a few big ones beat a long list. Point at a task to choose who could do it: <strong>Human</strong> (only you), <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> a task to rename it.", // html
       why: [
         "You rewire one job: your own. Naming it keeps every next step about the work you do each week.",
         "AI takes over tasks one at a time, rarely whole jobs. Splitting your job into tasks shows which ones AI could take and which still need you.",
@@ -66,10 +67,11 @@
         "Hiring manager. Reading 200 CVs used to take a week: <strong>Reading time</strong> is eroded. You still need the one person who fits your team: <strong>Team fit</strong> endures. Every CV now looks polished: <strong>Telling real from polished</strong> emerges.",
         "Hiring manager. <strong>Read CVs</strong> goes to AI. A new task covers what emerged: <strong>Check what candidates really did</strong>. It belongs with the interviews, so merge them: <strong>Interview the finalists + check what they really did</strong>."
       ],
-      goalNote: "Three tasks: that is enough for today. Press Next.",
       hint3: "For each task, ask: <strong>why does anyone need a person for this?</strong> Write that reason in one or two words and add it below. Mark what AI does to it: <strong>eroded</strong> (the reason is gone), <strong>endures</strong> (it is still there) or <strong>emerges</strong> (it is new, because of AI). Last, press <strong>Link</strong> and click the task it belongs to.", // html
       afterLabel: "After: your rebundled job",
       counterTail: "in your rebundled job",
+      sharpen: "Could a leader in another company sign your line unchanged? Then make it more specific.", // html
+      sharpenExample: "Too general: not <strong>doing admin</strong>, but <strong>leading people</strong>. Specific: not <strong>reading 200 CVs a week</strong>, but <strong>checking what our finalists really did</strong>.", // html
       line: "As a leader, my job is not {not}, but {but}.",
       blanks: { not: "checking every report", but: "growing my people" },
       fields: {

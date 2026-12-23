@@ -82,11 +82,16 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .chip.drop-before { box-shadow:inset 3px 0 0 var(--navy); }
   .chip.drop-after { box-shadow:inset -3px 0 0 var(--navy); }
   .chip.drop-merge { box-shadow:0 0 0 3px var(--sky); }
-  .chip .arrows { display:none; position:absolute; bottom:-11px; left:50%; transform:translateX(-50%); gap:2px; }
-  .chip:hover .arrows { display:flex; }
-  .chip .arrows button { width:20px; height:20px; border-radius:50%; border:1.5px solid var(--blue); background:var(--white); color:var(--blue);
-    font-size:10px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
-  .chip[data-status="ai"] .arrows button { background:var(--white); }
+  /* toolbar under a task, shown while the pointer is on it: move arrows and who does it */
+  .chip .tools { display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); padding-top:6px; z-index:20;
+    align-items:center; gap:4px; white-space:nowrap; }
+  .chip:hover .tools, .chip:focus-within .tools { display:flex; }
+  .tools .mv { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--blue); background:var(--white); color:var(--blue);
+    font-size:10px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; box-shadow:0 4px 12px rgba(0,10,86,0.15); }
+  .tools .seg { box-shadow:0 4px 12px rgba(0,10,86,0.15); }
+  /* touch screens have no hover: the toolbar sits inside the task instead */
+  @media (hover:none){ .chip.has-tools { flex-direction:column; align-items:flex-start; gap:0; }
+    .chip .tools { display:flex; position:static; transform:none; padding-top:7px; } }
   .mode-row { display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
   .mode-btn { font-family:inherit; font-size:13px; font-weight:600; padding:8px 16px; border-radius:999px; border:2px solid var(--blue);
     background:transparent; color:var(--blue); cursor:pointer; }
@@ -128,18 +133,15 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .lane.linking .chip.linkable { cursor:pointer; box-shadow:0 0 0 2px rgba(252,107,39,0.35); }
   .chip.linked { box-shadow:0 0 0 3px #FC6B27; }
   .goal-note { font-size:14px; font-weight:600; color:var(--blue); margin-top:14px; }
-  .hint-example { display:block; margin-top:12px; padding:10px 14px; border-radius:10px; background:var(--white); font-size:14px; }
   .link-banner { display:none; background:#FC6B27; color:var(--white); font-size:13px; font-weight:600; padding:9px 16px; border-radius:10px; margin-bottom:14px; }
   .link-banner.show { display:block; }
 
   /* choice buttons on tasks and constraints, one-time tips, "Why this step?" */
-  .chip.has-seg { flex-direction:column; align-items:flex-start; gap:0; }
   .seg { display:inline-flex; border-radius:999px; overflow:hidden; background:var(--white); border:1.5px solid var(--blue); }
   .seg button { font-family:inherit; font-size:11px; font-weight:600; line-height:1.2; padding:4px 9px; border:none; background:transparent;
     color:var(--blue); cursor:pointer; white-space:nowrap; }
   .seg button + button { border-left:1px solid rgba(0,93,196,0.3); }
   .seg button.on { background:var(--blue); color:var(--white); }
-  .chip .seg { margin-top:7px; }
   .cchip .kseg { display:flex; width:max-content; margin:0 auto 7px; border-color:var(--navy); }
   .kseg button { color:var(--navy); }
   .kseg button + button { border-left-color:rgba(0,10,86,0.25); }
@@ -161,8 +163,8 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
     border:1.5px solid var(--blue); font-size:11px; font-weight:700; }
   details.why[open] summary { margin-bottom:8px; }
   details.why .why-body { background:var(--white); border-radius:10px; padding:12px 16px; font-size:14px; font-weight:300; color:#3a4066; line-height:1.5; }
-  details.why.after-card { margin:18px auto 0; text-align:center; }
-  details.why.after-card .why-body { text-align:left; }
+  details.why .why-body p + p { margin-top:10px; padding-top:10px; border-top:1px dashed var(--hair); }
+  details.why .why-body strong { font-weight:600; color:var(--navy); }
 
   /* rebundle */
   .before-wrap .chip { opacity:0.55; cursor:default; }
@@ -190,6 +192,9 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .blank:empty { display:inline-block; min-width:3.2em; text-align:center; text-decoration:none; border-bottom:0.1em solid rgba(159,225,255,0.55); }
   .blank:empty::before { content:attr(data-ph); color:rgba(159,225,255,0.4); font-weight:300; }
   .exporting .blank:empty::before { content:""; }
+  /* a blank and the comma or full stop after it stay on one line; the blank's own text still wraps */
+  .glue { white-space:nowrap; }
+  .glue > .blank { white-space:normal; }
   .card-footer { display:flex; justify-content:space-between; align-items:baseline; gap:2%; margin-top:4.5%; padding-top:2.2cqw; border-top:1px solid rgba(255,255,255,0.22); }
   .card-tag { color:rgba(255,255,255,0.75); font-weight:300; font-size:1.9cqw; }
   .card-program { color:rgba(255,255,255,0.55); font-weight:300; font-size:1.7cqw; white-space:nowrap; text-decoration:none; }
@@ -257,10 +262,10 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 
   <section class="screen" id="screen-1" hidden>
     <h1 class="q">Unbundle it into tasks</h1>
-    <p class="hint" id="hint2">Type a task and press Enter, or paste a list separated by commas or semicolons. On each task, choose who does it: <strong>Human</strong>, <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> to rename. Use the arrows to reorder, or drag it.</p>
+    <p class="hint" id="hint2">Type a task and press Enter, or paste a list separated by commas or semicolons. Point at a task to choose who does it: <strong>Human</strong>, <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> to rename.</p>
     <details class="why" data-why="1"><summary>Why this step?</summary><div class="why-body"></div></details>
     <div class="addbar"><input id="taskInput" placeholder="Add a task…"><button id="taskAdd">Add</button>
-      <span class="note">Enter adds one. A comma or semicolon list adds several at once. Use the arrows on a chip to reorder, or drag it.</span></div>
+      <span class="note">Enter adds one. A comma or semicolon list adds several at once. To move a task, point at it and use the arrows, or drag it.</span></div>
     <div class="legend">
       <span><span class="sw" style="background:#fff;border:1.5px solid #005DC4"></span>Human</span>
       <span><span class="sw" style="background:#D7EAF7"></span>AI assists</span>
@@ -298,7 +303,7 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
     <div class="mode-row">
       <button class="mode-btn" id="mergeMode">Select to merge</button>
       <button class="merge-go" id="mergeGo">Merge selected →</button>
-      <span class="mode-hint" id="modeHint">Use the arrows to reorder, or drag a chip.</span>
+      <span class="mode-hint" id="modeHint">To move a task, point at it and use the arrows, or drag it.</span>
     </div>
     <div id="mergeTip"></div>
     <div class="lane empty" id="rebLane"></div>
@@ -347,7 +352,6 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
         </div>
       </div>
     </div>
-    <details class="why after-card" data-why="4"><summary>Why this step?</summary><div class="why-body"></div></details>
   </section>
 </main>
 
@@ -398,8 +402,10 @@ document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.d
 if (M.hint2) document.getElementById("hint2").innerHTML = M.hint2;
 // "Why this step?" under each step's instructions; a mode without M.why shows none
 document.querySelectorAll("details.why").forEach((d)=>{
-  const t = M.why && M.why[+d.dataset.why];
-  if (t) d.querySelector(".why-body").innerHTML = t; else d.remove();
+  const i = +d.dataset.why, t = M.why && M.why[i], ex = M.example && M.example[i];
+  if (!t){ d.remove(); return; }
+  d.querySelector("summary").textContent = ex ? "Why this step, with an example" : "Why this step?";
+  d.querySelector(".why-body").innerHTML = "<p>" + t + "</p>" + (ex ? "<p><strong>Example.</strong> " + ex + "</p>" : "");
 });
 // one-time tips: once used or closed, they stay away on this device
 const tipsDone = new Set();
@@ -434,14 +440,26 @@ function updateGoal(){
       p.appendChild(b);
       return;
     }
-    const t = part.text, core = t.trim();
+    const t = part.text; let core = t.trim();
     if (/^\s/.test(t)) p.appendChild(document.createTextNode(" "));
+    const prev = p.lastChild, pm = core.match(/^[,.;:!?]+/);
+    if (pm && prev && prev.nodeType === 1 && prev.classList.contains("blank")){
+      // punctuation right after a blank: keep the two together
+      const g = document.createElement("span"); g.className = "glue";
+      p.replaceChild(g, prev); g.appendChild(prev);
+      const pu = document.createElement("span");
+      pu.contentEditable = "true"; pu.spellcheck = true; pu.textContent = pm[0];
+      g.appendChild(pu);
+      const rest = core.slice(pm[0].length);
+      core = rest.trim();
+      if (core && /^\s/.test(rest)) p.appendChild(document.createTextNode(" "));
+    }
     if (core){
       const sp = document.createElement("span");
       sp.contentEditable = "true"; sp.spellcheck = true; sp.textContent = core;
       p.appendChild(sp);
     }
-    if (/\s$/.test(t) && core) p.appendChild(document.createTextNode(" "));
+    if (/\s$/.test(t) && t.trim()) p.appendChild(document.createTextNode(" "));
   });
 })();
 const HAS_SUBJECT = !!document.getElementById("stmtProc");
@@ -546,30 +564,32 @@ function makeChip(item, opts){
   el.className = "chip"; el.dataset.id = item.id; el.dataset.status = item.status;
   const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent = item.label;
   el.appendChild(lbl);
-  if (opts.statusButtons){
-    el.classList.add("has-seg");
-    const seg = document.createElement("span"); seg.className = "seg";
-    [["human","Human"],["assist","AI assists"],["ai","AI does"]].forEach(([k,txt])=>{
-      const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
-      b.classList.toggle("on", item.status===k); b.setAttribute("aria-pressed", String(item.status===k));
-      b.addEventListener("click",(e)=>{ e.stopPropagation(); if (item.status===k) return; item.status = k; opts.onStatus(); });
-      b.addEventListener("dblclick",(e)=>e.stopPropagation());
-      seg.appendChild(b);
-    });
-    el.appendChild(seg);
-  }
   if (!opts.readonly){
     const del = document.createElement("button"); del.className="del"; del.textContent="×"; del.title="Delete";
     del.addEventListener("click",(e)=>{ e.stopPropagation(); opts.onDelete(item.id); });
     el.appendChild(del);
   }
-  if (opts.arrows){
-    const arrows = document.createElement("span"); arrows.className="arrows";
-    const prev = document.createElement("button"); prev.textContent="◀"; prev.title="Move earlier";
-    const next = document.createElement("button"); next.textContent="▶"; next.title="Move later";
-    prev.addEventListener("click",(e)=>{ e.stopPropagation(); opts.onMove(item.id,-1); });
-    next.addEventListener("click",(e)=>{ e.stopPropagation(); opts.onMove(item.id,1); });
-    arrows.append(prev,next); el.appendChild(arrows);
+  // a toolbar under the task while the pointer is on it (inside the task on touch screens):
+  // the move arrows and who does it
+  if (opts.arrows || opts.statusButtons){
+    const tools = document.createElement("span"); tools.className = "tools";
+    const mv = (txt, title, dir)=>{
+      const b = document.createElement("button"); b.type = "button"; b.className = "mv"; b.textContent = txt; b.title = title;
+      b.addEventListener("click",(e)=>{ e.stopPropagation(); opts.onMove(item.id, dir); }); return b;
+    };
+    if (opts.arrows) tools.appendChild(mv("◀", "Move earlier", -1));
+    if (opts.statusButtons){
+      const seg = document.createElement("span"); seg.className = "seg";
+      [["human","Human"],["assist","AI assists"],["ai","AI does"]].forEach(([k,txt])=>{
+        const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
+        b.classList.toggle("on", item.status===k); b.setAttribute("aria-pressed", String(item.status===k));
+        b.addEventListener("click",(e)=>{ e.stopPropagation(); if (item.status===k) return; item.status = k; opts.onStatus(); });
+        seg.appendChild(b);
+      });
+      tools.appendChild(seg);
+    }
+    if (opts.arrows) tools.appendChild(mv("▶", "Move later", 1));
+    el.classList.add("has-tools"); el.appendChild(tools);
   }
   if (item.id && S.mergeSel && S.mergeSel.includes(item.id)) el.classList.add("selected");
   function doClick(e){
@@ -584,7 +604,7 @@ function makeChip(item, opts){
   }
   if (!opts.readonly || opts.linkAware){
     el.addEventListener("click", (e)=>{
-      if (e.target.closest(".del") || e.target.closest(".arrows") || lbl.isContentEditable) return;
+      if (e.target.closest(".del") || e.target.closest(".tools") || lbl.isContentEditable) return;
       if ((opts.selectable && S.mergeMode) || (opts.linkAware && S.linking)){ doClick(e); return; } // instant, no rename risk in these modes
       clearTimeout(el._clickTimer);
       el._clickTimer = setTimeout(()=>doClick(e), 220);
@@ -592,7 +612,7 @@ function makeChip(item, opts){
   }
   if (!opts.readonly){
     el.addEventListener("dblclick", (e)=>{
-      if (e.target.closest(".del")) return;
+      if (e.target.closest(".del") || e.target.closest(".tools")) return;
       clearTimeout(el._clickTimer);
       el.draggable = false;
       lbl.contentEditable="true"; lbl.focus();
@@ -848,10 +868,12 @@ document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{
 // walk the spans so the text brief says exactly what the card says
 function statementText(){
   const parts = [];
-  document.querySelectorAll("#statement > span").forEach((el)=>{
+  const add = (el)=>{
+    if (el.classList.contains("glue")){ [...el.children].forEach(add); return; }
     const t = el.textContent.trim();
     parts.push(el.classList.contains("blank") ? (t || "____") : t);
-  });
+  };
+  document.querySelectorAll("#statement > span").forEach(add);
   return parts.join(" ").replace(/\s+([,.])/g, "$1");
 }
 async function renderCard(){

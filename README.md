@@ -18,6 +18,15 @@ Job mode also guides a live session: step 2 asks for three tasks and says so onc
 and step 3 explains constraints in plain words with a hiring example. These come from optional
 keys in `modes.js` (`hint2`, `taskGoal`, `goalNote`); process mode has none of them and reads as before.
 
+For people who use the tool alone, both modes also have:
+- buttons on every task (**Human**, **AI assists**, **AI does**; steps 2 and 4) and every constraint
+  (**Eroded**, **Endures**, **Emerges**; step 3), so nobody has to guess that a click changes them;
+- two tips that show once per device and go away after the first use or **Got it**: press **Link**
+  (step 3) and drag a task onto another to merge (step 4); they are stored as `rewire:tip:link` and
+  `rewire:tip:merge` in localStorage;
+- a **Why this step?** link under each step's instructions (under the menu on step 5), from the
+  `why` key in `modes.js`.
+
 ### The mode switch in the Facilitator View
 
 The header of `facilitator.html` has a **Participant page: Process | Job** switch. Pick Job before a

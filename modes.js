@@ -6,6 +6,7 @@
 //   hint2     html, replaces the step 2 instructions
 //   taskGoal  number; once there are this many tasks, step 2 shows goalNote
 //   goalNote  plain text shown under the tasks once taskGoal is reached
+//   why       five html strings, one per step, behind a "Why this step?" link under the instructions
 //
 // The step 5 line is a template. Literal text becomes editable text on the
 // card; {subject}, {not} and {but} become the blue blanks. {subject} is the
@@ -20,6 +21,13 @@
       q1: "What process are you rewiring?",
       hint1: "One process, one table. Pick something with a clear trigger and a clear end that runs at least weekly.",
       placeholder1: "e.g. Customer service, from first contact to resolved case",
+      why: [
+        "One process keeps everyone at the table talking about the same work. A clear start and end tells you which tasks belong to it.",
+        "AI takes over tasks one at a time, rarely whole processes. Splitting the process into tasks shows which ones AI could take and which still need people.",
+        "A constraint is what limits the value a process can create: the time a step takes, the trust a customer needs, the rules you must follow. AI removes some constraints, leaves some and creates new ones. The ones that stay or appear show where people still matter.",
+        "Once AI takes some tasks, the process has gaps and leftovers. Rebundling turns what is left into a process that works: merge steps that belong together, drop what is gone, and add the work the new constraints call for.",
+        "The line makes your group choose. Name what the process will stop being about, and what it will be about instead. If another company could use your line unchanged, make it more specific."
+      ],
       hint3: "A constraint is not a task. It is what limits the value this process can create. Add one below, then drag the task(s) it sits under onto it, or press <strong>Link</strong> and click them.", // html
       afterLabel: "After: your rebundled process",
       counterTail: "in the rebundled process",
@@ -38,10 +46,17 @@
       q1: "As a leader, which role are you rewiring?",
       hint1: "Your own role. Name it in a few words.",
       placeholder1: "e.g. Team leader",
-      hint2: "Add the <strong>three tasks</strong> that took most of your time last week. Three is enough for today. <strong>Click</strong> a task to say who could do it: Human (only you), AI assists, or AI does. <strong>Double-click</strong> to rename it.", // html
+      hint2: "Add the <strong>three tasks</strong> that took most of your time last week. Three is enough for today. On each task, choose who could do it: <strong>Human</strong> (only you), <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> a task to rename it.", // html
       taskGoal: 3,
+      why: [
+        "You rewire one job: your own. Naming it keeps every next step about the work you do each week.",
+        "AI takes over tasks one at a time, rarely whole jobs. Splitting your job into tasks shows which ones AI could take and which still need you.",
+        "Every task is there for a reason: it took a long time, it needed judgment, or someone had to take the blame. If AI removes the reason, the task can go. If the reason stays, or a new one appears, that part of the job stays with you.",
+        "Once AI takes some tasks, what is left no longer fits together. Rebundling turns it back into a job that makes sense: merge tasks that belong together, drop what is gone, and add the new work.",
+        "The line makes you choose. Name what you will spend less time on, and what you will do with that time instead. If a leader in another company could sign your line unchanged, make it more specific."
+      ],
       goalNote: "Three tasks: that is enough for today. Press Next.",
-      hint3: "For each task, ask: <strong>why does anyone need a person for this?</strong> Write that reason in one or two words and add it below. Click the reason to say what AI does to it: <strong>eroded</strong> (the reason is gone), <strong>endures</strong> (it is still there) or <strong>emerges</strong> (it is new, because of AI). Then press <strong>Link</strong> and click the task it belongs to.<span class=\"hint-example\">Example, hiring. Reading 200 CVs used to take a week: <strong>Reading time</strong> is eroded. You still need the one person who fits your team: <strong>Team fit</strong> endures. Every CV now looks polished: <strong>Telling real from polished</strong> emerges.</span>", // html
+      hint3: "For each task, ask: <strong>why does anyone need a person for this?</strong> Write that reason in one or two words and add it below. Mark what AI does to it: <strong>eroded</strong> (the reason is gone), <strong>endures</strong> (it is still there) or <strong>emerges</strong> (it is new, because of AI). Last, press <strong>Link</strong> and click the task it belongs to.<span class=\"hint-example\">Example, hiring. Reading 200 CVs used to take a week: <strong>Reading time</strong> is eroded. You still need the one person who fits your team: <strong>Team fit</strong> endures. Every CV now looks polished: <strong>Telling real from polished</strong> emerges.</span>", // html
       afterLabel: "After: your rebundled job",
       counterTail: "in your rebundled job",
       line: "As a leader, my job is not {not}, but {but}.",

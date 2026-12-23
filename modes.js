@@ -49,7 +49,7 @@
     },
     job: {
       label: "Job",
-      brand: "IMD / Rewire your job",
+      brand: "IMD / Rewire your leadership",
       step1: "1 · Role",
       q1: "As a leader, which role are you rewiring?",
       hint1: "Your own role. Name it in a few words.",

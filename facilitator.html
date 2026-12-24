@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-<script src="modes.js"></script>
+<script src="modes.js?v=2412e"></script>
 <script src="firebase-config.js"></script>
 <style>
   :root { --navy:#000A56; --blue:#005DC4; --ltblue:#D7EAF7; --ecru:#F5F4EE; --white:#FFFFFF; --sky:#9FE1FF; --orange:#FC6B27; }
@@ -65,10 +65,18 @@
   #big .chiprow { display:flex; flex-wrap:wrap; gap:6px; margin-top:0.4vh; }
   #big .mchip { font-size:clamp(11px,1vw,14px); padding:5px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.35); }
   #big .mchip.ai { background:var(--blue); border-color:var(--blue); }
-  #big .mchip.assist { background:rgba(215,234,247,0.25); }
+  #big .mchip.assist { background:#ADD3FF; border-color:#ADD3FF; color:var(--navy); }
+  #big .mchip.assist .who { opacity:0.75; }
   #big .cchip2 { font-size:clamp(11px,1vw,14px); padding:5px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.35); }
-  #big .cchip2.endures { background:rgba(215,234,247,0.25); }
-  #big .cchip2.emerges { background:var(--sky); color:var(--navy); border-color:var(--sky); }
+  #big .cchip2.green { background:#19AC71; border-color:#19AC71; }
+  #big .cchip2.orange { background:#FC6B27; border-color:#FC6B27; }
+  #big .mchip .who { font-weight:300; opacity:0.8; }
+  #big .mchip.drop { text-decoration:line-through; opacity:0.5; }
+  #big .mchip.newc { background:#D6EBF7; border:1.5px dashed #439CFF; color:var(--navy); }
+  #big .grp { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; border:1.5px solid rgba(255,255,255,0.75); border-radius:12px; padding:4px 6px; }
+  #big .grp-tag { font-size:clamp(9px,0.8vw,11px); font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--sky); padding:0 2px 0 4px; }
+  #big .chain { width:24px; height:12px; align-self:center; }
+  #big .ftb { display:block; margin-top:0.4vh; color:var(--sky); }
 
   @media (max-width:900px) { .lrow { grid-template-columns:1fr 60px 64px 36px; } .c-date, .c-progress { display:none; } }
   @media (max-width:760px) { #big .detail { grid-template-columns:1fr; } }
@@ -147,19 +155,29 @@ async function scoreAll() {
 }
 
 const PROFANITY = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|asshole\w*|arsehole\w*|bastard\w*|dickhead\w*|wanker\w*|slut\w*|whore\w*|nigg\w+|fag\w*|retard\w*|piss\w*|bollocks|bullshit|motherfuck\w*|cock\w*|twat\w*)\b/i;
-function isFlagged(b) { return PROFANITY.test([b.rewire_not, b.rewire_but, b.processName, b.subject, ...arr(b.tasks).map((t)=>t.label), ...arr(b.constraints).map((c)=>c.label)].join(" ")); }
+function isFlagged(b) {
+  return PROFANITY.test([b.rewire_not, b.rewire_but, b.processName, b.subject, b.impact, b.vfrom, b.vto, b.vby, b.willNot,
+    ...arr(b.tasks).flatMap((t)=>[t.label, t.who]), ...arr(b.constraints).map((c)=>c.label), ...arr(b.rewired).flatMap((r)=>[r.label, r.who])].join(" "));
+}
 
 // Briefs saved before modes existed have no mode: they are process briefs, and
 // their subject comes from the process name, as the card derived it.
 const modeOf = (b) => R.MODES[R.modeKey(b.mode)];
 function stmtHTML(b) {
   const fill = (v) => (v ? '<span class="fill">' + esc(v) + "</span>" : "____");
-  const subject = typeof b.subject === "string" ? b.subject : R.shortSubject(b.processName);
+  const parts = R.lineParts(modeOf(b).line);
+  let subject = typeof b.subject === "string" ? b.subject : R.shortSubject(b.processName);
+  if (parts.length && parts[0].slot === "subject") subject = R.upperFirst(subject);   // the line starts with it
   const vals = { subject, not: b.rewire_not, but: b.rewire_but };
-  return R.lineParts(modeOf(b).line).map((p) => (p.slot ? fill(vals[p.slot]) : esc(p.text))).join("");
+  return parts.map((p) => (p.slot ? fill(vals[p.slot]) : esc(p.text))).join("");
 }
+// Briefs from the five-step page (v 2) carry a Value card and a Rewired row; older ones a rebundled list.
+const isV2 = (b) => b.v === 2;
 function progressLine(b) {
-  return arr(b.tasks).length + " tasks &middot; " + arr(b.constraints).length + " constraints &middot; " + arr(b.rebundle).length + " rebundled";
+  const n = (k) => arr(b[k]).length;
+  return isV2(b)
+    ? (b.impact ? "Value card &middot; " : "") + n("tasks") + " tasks &middot; " + n("constraints") + " constraints &middot; " + n("rewired") + " rewired"
+    : n("tasks") + " tasks &middot; " + n("constraints") + " constraints &middot; " + n("rebundle") + " rebundled";
 }
 
 function render() {
@@ -193,26 +211,68 @@ function render() {
 }
 
 const big = document.getElementById("big");
+const NONE = '<span class="v empty">none yet</span>';
+const CHAIN = '<svg class="chain" viewBox="0 0 10.4 4.6" fill="none" stroke="#9FE1FF" stroke-width="0.8" role="img" aria-label="AI chain"><title>AI chain: a person checks it once, at the end</title><rect x="0.4" y="0.4" width="6.2" height="3.8" rx="1.9"/><rect x="3.8" y="0.4" width="6.2" height="3.8" rx="1.9"/></svg>';
+const statusClass = (s) => esc(s === "ai" || s === "assist" ? s : "human");
+function constraintChips(b) {
+  const named = (id) => { const t = arr(b.tasks).find((x) => x.id === id) || arr(b.rewired).find((x) => x.id === id); return t ? t.label : null; };
+  return arr(b.constraints).map((c) => {
+    const linked = c.taskId ? [named(c.taskId)].filter(Boolean) : arr(c.taskIds).map(named).filter(Boolean);
+    return '<span class="cchip2 ' + (R.hexKind(c.kind) || "green") + '" title="' + (linked.length ? "under: " + esc(linked.join(", ")) : "not on a task") + '">' + esc(c.label) + "</span>";
+  }).join("");
+}
+// the Rewired row in order: merged cards inside one line, the chain icon between linked AI cards
+function rewiredChips(b) {
+  const rw = arr(b.rewired).slice().sort((x, y) => x.slot - y.slot), links = arr(b.links), tasks = arr(b.tasks);
+  const linkType = (x, y) => (y && y.slot === x.slot + 1 && (links.find((l) => l.a === x.id && l.b === y.id) || {}).t) || "";
+  const chip = (r) => {
+    const t = r.src ? tasks.find((x) => x.id === r.src) : null;
+    const was = t && t.who && t.who.trim().toLowerCase() !== (r.who || "").trim().toLowerCase() ? "<s>" + esc(t.who) + "</s> " : "";
+    const who = was || r.who ? ' <span class="who">&middot; ' + was + esc(r.who || "") + "</span>" : "";
+    return '<span class="mchip ' + statusClass(r.status) + (r.isNew ? " newc" : "") + '">' + esc(r.label || "new task") + who + "</span>";
+  };
+  let out = "";
+  for (let i = 0; i < rw.length; ) {
+    let j = i;
+    while (linkType(rw[j], rw[j + 1]) === "merge") j++;
+    out += j > i ? '<span class="grp"><span class="grp-tag">one job</span>' + rw.slice(i, j + 1).map(chip).join("") + "</span>" : chip(rw[i]);
+    if (linkType(rw[j], rw[j + 1]) === "chain") out += CHAIN;
+    i = j + 1;
+  }
+  return out;
+}
 function openBig(b) {
   document.getElementById("big-h2").textContent = b.processName || "Untitled";
   document.getElementById("big-stmt").innerHTML = stmtHTML(b);
-  const taskChips = arr(b.tasks).map((t) => '<span class="mchip ' + esc(t.status||'human') + '">' + esc(t.label) + '</span>').join("");
-  const constrChips = arr(b.constraints).map((c) => {
-    const linked = arr(c.taskIds).map((id) => { const t = arr(b.tasks).find((x) => x.id === id); return t ? t.label : null; }).filter(Boolean);
-    return '<span class="cchip2 ' + esc(c.kind||'eroded') + '" title="' + (linked.length ? "under: " + esc(linked.join(", ")) : "not linked") + '">' + esc(c.label) + "</span>";
-  }).join("");
-  const rebChips = arr(b.rebundle).map((t) => '<span class="mchip ' + esc(t.status||'human') + '">' + esc(t.label) + '</span>').join("");
-  const F = [
-    ["Tasks (unbundled)", taskChips || '<span class="v empty">none yet</span>', 1],
-    ["Constraints", constrChips || '<span class="v empty">none yet</span>', 1],
-    ["Rebundled into", rebChips || '<span class="v empty">none yet</span>', 1],
-    // The card no longer asks these three; show them only for briefs that answered them.
-    ...["change", "know", "notyet"].filter((k) => b[k]).map((k) => [modeOf(b).fields[k].label, esc(b[k]), 0])
-  ];
+  let F;
+  if (isV2(b)) {
+    const ftb = [b.vfrom && "from " + esc(b.vfrom), b.vto && "to " + esc(b.vto), b.vby && "by " + esc(b.vby)].filter(Boolean).join(" ");
+    const value = (b.impact ? esc(b.impact) : "") + (ftb ? '<span class="ftb">' + ftb.charAt(0).toUpperCase() + ftb.slice(1) + "</span>" : "");
+    const rewired = new Set(arr(b.rewired).map((r) => r.src));
+    const today = arr(b.tasks).map((t) => '<span class="mchip ' + statusClass(t.status) + (t.dropped && !rewired.has(t.id) ? " drop" : "") + '"' +
+      (t.dropped && !rewired.has(t.id) ? ' title="Dropped"' : "") + ">" + esc(t.label) + (t.who ? ' <span class="who">&middot; ' + esc(t.who) + "</span>" : "") + "</span>").join("");
+    F = [
+      ["The impact I will create", value, 1],
+      ["We will not", esc(b.willNot || ""), 0],
+      ["Today", today || NONE, 1],
+      ["Constraints", constraintChips(b) || NONE, 1],
+      ["Rewired", rewiredChips(b) || NONE, 1]
+    ];
+  } else {
+    const taskChips = arr(b.tasks).map((t) => '<span class="mchip ' + statusClass(t.status) + '">' + esc(t.label) + '</span>').join("");
+    const rebChips = arr(b.rebundle).map((t) => '<span class="mchip ' + statusClass(t.status) + '">' + esc(t.label) + '</span>').join("");
+    F = [
+      ["Tasks (unbundled)", taskChips || NONE, 1],
+      ["Constraints", constraintChips(b) || NONE, 1],
+      ["Rebundled into", rebChips || NONE, 1],
+      // The card no longer asks these three; show them only for briefs that answered them.
+      ...["change", "know", "notyet"].filter((k) => b[k]).map((k) => [modeOf(b).fields[k].label, esc(b[k]), 0])
+    ];
+  }
   document.getElementById("big-detail").innerHTML = F.map(([l, v, wide]) => {
-    const isChips = typeof v === "string" && v.includes("chip");
+    const isChips = typeof v === "string" && /chip|class="grp"/.test(v);
     return '<div class="df' + (wide ? " wide" : "") + '"><div class="l">' + l + '</div><div class="v' + (v ? "" : " empty") + '">' +
-      (isChips ? '<div class="chiprow">' + v + "</div>" : (v || "&mdash;")) + "</div></div>";
+      (isChips ? '<div class="chiprow">' + v + "</div>" : (v || "not yet")) + "</div></div>";
   }).join("");
   big.hidden = false;
 }

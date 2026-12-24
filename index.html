@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rewire | IMD</title>
-<meta name="description" content="Unbundle it. Find the constraints. Rebundle it.">
+<meta name="description" content="Pick a process and the value you want from it. Unbundle it into tasks, find the constraints, rebundle the tasks and rewire the process.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rewire | IMD">
-<meta property="og:description" content="Unbundle it. Find the constraints. Rebundle it.">
+<meta property="og:description" content="Pick a process and the value you want from it. Unbundle it into tasks, find the constraints, rebundle the tasks and rewire the process.">
 <meta property="og:url" content="https://murattarakci.github.io/rewire/">
 <meta property="og:image" content="https://murattarakci.github.io/rewire/assets/og-card.png">
 <meta property="og:image:width" content="1200">
@@ -16,9 +16,9 @@
 <meta name="twitter:image" content="https://murattarakci.github.io/rewire/assets/og-card.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
-<script src="modes.js"></script>
+<script src="modes.js?v=2412e"></script>
 <script src="firebase-config.js"></script>
 <script>
 // Without ?mode, the Facilitator View's switch decides the mode. Hide the page
@@ -30,8 +30,12 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 </script>
 <style>
   html.mode-check body { visibility:hidden; }
-  :root { --navy:#000A56; --blue:#005DC4; --ltblue:#D7EAF7; --ecru:#F5F4EE; --white:#FFFFFF; --sky:#9FE1FF; --ink:#0A0A0A; --mid:#4a4a4a; --grey:#80869a; --hair:#e3e3dc; }
+  /* IMD colours, as on the prints. Navy and the blues mark who does a task; green and orange only mark constraints. */
+  :root { --navy:#000A56; --blue:#005DC4; --mid:#439CFF; --ltblue:#D6EBF7; --assist:#ADD3FF; --cream:#F4F4ED; --ecru:#F5F4EE; --white:#FFFFFF; --sky:#9FE1FF;
+    --green:#19AC71; --orange:#FC6B27; --g1:#2B3245; --g2:#6B7280; --g3:#9AA3B5; --slot:#DDE2EA; --edge:#9DBCE3; --hair:#e3e3dc;
+    --cw:150px; --ch:124px; --gap:12px; --hw:92px; --hh:106px; }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
   body { font-family:"Public Sans","Helvetica Neue",Arial,sans-serif; background:var(--ecru); color:var(--navy); min-height:100vh; }
 
   header.top { background:var(--navy); color:var(--white); padding:16px 24px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
@@ -41,179 +45,321 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .step-btn.on { background:var(--sky); border-color:var(--sky); color:var(--navy); }
   .step-btn.done:not(.on) { color:var(--sky); border-color:rgba(159,225,255,0.5); }
 
-  main { max-width:1000px; margin:0 auto; padding:34px 22px 20px; }
+  main { max-width:1260px; margin:0 auto; padding:34px 22px 20px; }
   .screen[hidden] { display:none; }
   h1.q { font-size:clamp(22px,3.2vw,30px); font-weight:700; letter-spacing:-0.01em; margin-bottom:8px; }
-  p.hint { font-size:15px; font-weight:300; color:#3a4066; margin-bottom:26px; max-width:640px; }
+  p.hint { font-size:15px; font-weight:300; color:#3a4066; margin-bottom:22px; max-width:760px; }
   p.hint strong { font-weight:600; }
-
-  /* ---------- process name ---------- */
-  .name-input { width:100%; max-width:640px; font-family:inherit; font-size:22px; font-weight:600; color:var(--navy); background:var(--white);
-    border:2px solid var(--hair); border-radius:12px; padding:16px 20px; outline:none; }
-  .name-input:focus { border-color:var(--blue); }
-
-  /* ---------- add bar (shared) ---------- */
-  .addbar { display:flex; gap:10px; margin-bottom:20px; max-width:640px; flex-wrap:wrap; }
-  .addbar input { flex:1; min-width:220px; font-family:inherit; font-size:15px; padding:12px 16px; border:1.5px solid var(--hair); border-radius:999px; outline:none; background:var(--white); }
-  .addbar input:focus { border-color:var(--blue); }
-  .addbar button { font-family:inherit; font-size:14px; font-weight:600; padding:12px 20px; border-radius:999px; border:2px solid var(--blue); background:var(--blue); color:var(--white); cursor:pointer; white-space:nowrap; }
-  .addbar .note { flex-basis:100%; font-size:12px; color:#8a8fa8; font-weight:300; }
-
-  .legend { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:16px; font-size:12.5px; color:var(--mid); }
-  .legend .sw { display:inline-block; width:13px; height:13px; border-radius:4px; margin-right:6px; vertical-align:-2px; }
-
-  /* ---------- lanes ---------- */
-  .lane-label { font-size:11px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase; color:var(--grey); margin:22px 0 10px; }
-  .lane { display:flex; flex-wrap:wrap; gap:10px; min-height:52px; padding:6px 0 16px; border-bottom:1px dashed var(--hair); }
-  .lane.empty::before { content:"Nothing here yet."; color:#b7bccc; font-size:13.5px; font-style:italic; padding:14px 4px; }
-
-  /* task chip */
-  .chip { position:relative; display:flex; align-items:center; gap:6px; padding:9px 16px; border-radius:10px; border:1.5px solid var(--blue);
-    background:var(--white); color:var(--navy); cursor:pointer; user-select:none; font-size:14px; font-weight:500; }
-  .chip[data-status="assist"] { background:var(--ltblue); }
-  .chip[data-status="ai"] { background:var(--blue); color:var(--white); border-color:var(--blue); }
-  .chip .lbl { outline:none; }
-  .chip .lbl[contenteditable="true"] { cursor:text; background:rgba(0,93,196,0.08); border-radius:4px; padding:0 3px; }
-  .chip .del { display:none; position:absolute; top:-8px; right:-8px; width:19px; height:19px; border-radius:50%; background:var(--navy); color:var(--white);
-    border:none; font-size:13px; line-height:1; cursor:pointer; align-items:center; justify-content:center; }
-  .chip:hover .del { display:flex; }
-  .chip.selected { box-shadow:0 0 0 3px #FC6B27; }
-  .chip.dragging { opacity:0.35; }
-  .chip.drop-before { box-shadow:inset 3px 0 0 var(--navy); }
-  .chip.drop-after { box-shadow:inset -3px 0 0 var(--navy); }
-  .chip.drop-merge { box-shadow:0 0 0 3px var(--sky); }
-  /* toolbar under a task, shown while the pointer is on it: move arrows and who does it */
-  .chip .tools { display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); padding-top:6px; z-index:20;
-    align-items:center; gap:4px; white-space:nowrap; }
-  .chip:hover .tools, .chip:focus-within .tools { display:flex; }
-  .tools .mv { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--blue); background:var(--white); color:var(--blue);
-    font-size:10px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; box-shadow:0 4px 12px rgba(0,10,86,0.15); }
-  .tools .seg { box-shadow:0 4px 12px rgba(0,10,86,0.15); }
-  /* touch screens have no hover: the toolbar sits inside the task instead */
-  @media (hover:none){ .chip.has-tools { flex-direction:column; align-items:flex-start; gap:0; }
-    .chip .tools { display:flex; position:static; transform:none; padding-top:7px; } }
-  .mode-row { display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
-  .mode-btn { font-family:inherit; font-size:13px; font-weight:600; padding:8px 16px; border-radius:999px; border:2px solid var(--blue);
-    background:transparent; color:var(--blue); cursor:pointer; }
-  .mode-btn.active { background:#FC6B27; border-color:#FC6B27; color:var(--white); }
-  .merge-go { font-family:inherit; font-size:13px; font-weight:700; padding:8px 16px; border-radius:999px; border:none;
-    background:#FC6B27; color:var(--white); cursor:pointer; display:none; }
-  .merge-go.show { display:inline-block; }
-  .mode-hint { font-size:12.5px; color:#8a8fa8; }
-
-  /* constraint chip (hexagon) */
-  .cchip { position:relative; padding:10px 34px 10px 26px; clip-path:polygon(7% 0%,93% 0%,100% 50%,93% 100%,7% 100%,0% 50%);
-    background:var(--ecru); color:var(--grey); cursor:pointer; user-select:none; font-size:13.5px; font-weight:600; min-width:130px; text-align:center; }
-  .cchip[data-kind="endures"] { background:var(--ltblue); color:var(--navy); }
-  .cchip[data-kind="emerges"] { background:var(--navy); color:var(--white); }
-  .cchip .lbl[contenteditable="true"] { background:rgba(255,255,255,0.3); border-radius:4px; }
-  .cchip .del { display:none; position:absolute; top:6px; right:12px; width:17px; height:17px; border-radius:50%; background:var(--navy); color:var(--white);
-    border:none; font-size:12px; line-height:1; cursor:pointer; align-items:center; justify-content:center; z-index:2; }
-  .cchip:hover .del { display:flex; }
-  .cchip .kind-tag { display:block; font-size:9px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; opacity:0.65; margin-bottom:2px; }
-  .cchip .link-btn { display:inline-flex; align-items:center; gap:4px; margin-top:5px; font-size:10.5px; font-weight:700; letter-spacing:0.03em;
-    padding:3px 9px; border-radius:999px; border:1.5px solid currentColor; background:transparent; color:inherit; cursor:pointer; opacity:0.75; }
-  .cchip .link-btn.active { background:#FC6B27; border-color:#FC6B27; color:var(--white); opacity:1; }
-  .crow { display:flex; align-items:center; gap:18px; width:100%; }
-  .crow .cchip { flex:0 0 340px; max-width:340px; }
-  .clinks { flex:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:48px; padding:8px 10px; border-radius:10px; border:1.5px dashed transparent; }
-  .clinks.none::before { content:"No tasks yet. Drag a task here, or press Link."; color:#b7bccc; font-size:12.5px; font-style:italic; }
-  .crow.drop-target .clinks { border-color:#FC6B27; background:rgba(252,107,39,0.06); }
-  .mchip { display:inline-flex; align-items:center; gap:6px; padding:5px 6px 5px 11px; border-radius:8px; border:1.5px solid var(--blue);
-    background:var(--white); color:var(--navy); font-size:12.5px; font-weight:500; }
-  .mchip[data-status="assist"] { background:var(--ltblue); }
-  .mchip[data-status="ai"] { background:var(--blue); color:var(--white); }
-  .mchip button { border:none; background:transparent; color:inherit; opacity:0.5; cursor:pointer; font-size:14px; line-height:1; padding:0 3px; }
-  .mchip button:hover { opacity:1; }
-  #taskLane2 .chip.placed { opacity:0.45; }
-  @media (max-width:700px){ .crow { flex-wrap:wrap; } .crow .cchip { flex-basis:100%; max-width:none; } }
-  #taskLane2 .chip[draggable="true"] { cursor:grab; }
-
-  .lane.linking .chip { box-shadow:0 0 0 2px rgba(252,107,39,0.0); }
-  .lane.linking .chip.linkable { cursor:pointer; box-shadow:0 0 0 2px rgba(252,107,39,0.35); }
-  .chip.linked { box-shadow:0 0 0 3px #FC6B27; }
-  .link-banner { display:none; background:#FC6B27; color:var(--white); font-size:13px; font-weight:600; padding:9px 16px; border-radius:10px; margin-bottom:14px; }
-  .link-banner.show { display:block; }
-
-  /* choice buttons on tasks and constraints, one-time tips, "Why this step?" */
-  .seg { display:inline-flex; border-radius:999px; overflow:hidden; background:var(--white); border:1.5px solid var(--blue); }
-  .seg button { font-family:inherit; font-size:11px; font-weight:600; line-height:1.2; padding:4px 9px; border:none; background:transparent;
-    color:var(--blue); cursor:pointer; white-space:nowrap; }
-  .seg button + button { border-left:1px solid rgba(0,93,196,0.3); }
-  .seg button.on { background:var(--blue); color:var(--white); }
-  .cchip .kseg { display:flex; width:max-content; margin:0 auto 7px; border-color:var(--navy); }
-  .kseg button { color:var(--navy); }
-  .kseg button + button { border-left-color:rgba(0,10,86,0.25); }
-  .kseg button.on { background:var(--navy); color:var(--white); }
-  /* on a blue task or a dark constraint, a white outline keeps the chosen button visible */
-  .chip[data-status="ai"] .seg, .cchip[data-kind="emerges"] .kseg { border-color:var(--white); }
-  .tip { position:relative; display:inline-flex; align-items:center; gap:12px; flex-wrap:wrap; background:#FC6B27; color:var(--white);
-    font-size:13.5px; font-weight:600; padding:9px 14px; border-radius:10px; max-width:100%; }
-  .tip b { font-weight:700; }
-  .tip button { font-family:inherit; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; border:1.5px solid var(--white);
-    background:transparent; color:var(--white); cursor:pointer; }
-  .tip.left::before { content:""; position:absolute; left:-7px; top:50%; transform:translateY(-50%); border:7px solid transparent; border-left:none; border-right-color:#FC6B27; }
-  .tip.down { margin:0 0 12px; }
-  .tip.down::before { content:""; position:absolute; bottom:-7px; left:28px; border:7px solid transparent; border-bottom:none; border-top-color:#FC6B27; }
   /* the ? at the end of a step's instructions opens the why and an example right below them */
   .why-q { display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; padding:0; margin-left:1px; border-radius:50%;
     border:1.5px solid var(--blue); background:transparent; color:var(--blue); font-family:inherit; font-size:11.5px; font-weight:700; line-height:1;
     cursor:pointer; vertical-align:1px; }
   .why-q:hover, .why-q[aria-expanded="true"] { background:var(--blue); color:var(--white); }
-  .why-body { max-width:640px; margin:-14px 0 24px; background:var(--white); border-radius:10px; padding:12px 16px; font-size:14px; font-weight:300; color:#3a4066; line-height:1.5; }
-  .why-body p + p { margin-top:10px; padding-top:10px; border-top:1px dashed var(--hair); }
+  .why-body { max-width:700px; margin:-10px 0 22px; background:var(--white); border-radius:10px; padding:12px 16px; font-size:14px; font-weight:300; color:#3a4066; line-height:1.5; }
+  .why-body.wide { max-width:940px; }
+  .why-body > * + * { margin-top:10px; padding-top:10px; border-top:1px dashed var(--hair); }
   .why-body strong { font-weight:600; color:var(--navy); }
-  /* step 5: once the line is filled in, a question under the card; its ? opens an example */
-  .sharpen { width:100%; max-width:760px; margin-top:16px; }
-  .tip.up::before { content:""; position:absolute; top:-7px; left:28px; border:7px solid transparent; border-top:none; border-bottom-color:#FC6B27; }
-  .tip .tip-q { width:22px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
-  .tip .tip-q:hover, .tip .tip-q[aria-expanded="true"] { background:var(--white); color:#FC6B27; }
-  .sharpen .why-body { margin:10px 0 0; }
+  .why-pick ul { margin:6px 0 0; padding-left:18px; }
+  .why-pick li { margin:3px 0; }
+  .why-pick li::marker { color:var(--blue); }
+  /* step 4 has no instructions: its ? sits after the title */
+  h1.q.solo { margin-bottom:22px; }
+  h1.q .why-q { width:22px; height:22px; font-size:12.5px; margin-left:4px; vertical-align:5px; }
+  .pill { display:inline-block; background:var(--navy); color:var(--white); font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:5px 12px; border-radius:999px; white-space:nowrap; }
+  .linkish { font-family:inherit; font-size:12.5px; font-weight:600; color:var(--blue); background:none; border:none; cursor:pointer; padding:0; }
+  .linkish:hover { text-decoration:underline; }
 
-  /* rebundle */
-  .before-wrap .chip { opacity:0.55; cursor:default; }
-  .before-wrap .chip .del { display:none !important; }
-  .counter { font-size:13px; color:var(--mid); margin:14px 0 4px; }
-  .counter b { color:var(--navy); }
+  /* ---------- step 1: the Value card ---------- */
+  .vcard { max-width:780px; }
+  .vc-face { background:var(--white); border-radius:12px; box-shadow:0 10px 34px rgba(0,10,86,0.10); padding:24px 30px 10px; }
+  .vc-f { display:block; margin-bottom:14px; }
+  .vc-k { display:block; font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--g2); margin-bottom:1px; }
+  .vc-k i { font-weight:400; letter-spacing:0; text-transform:none; color:var(--g3); margin-left:6px; font-size:11.5px; }
+  .vc-f input, .vc-f textarea { display:block; width:100%; font-family:inherit; font-size:17px; font-weight:600; color:var(--navy); background:transparent; border:none;
+    border-bottom:1.5px solid #C9D3E6; padding:6px 2px 5px; outline:none; resize:none; line-height:1.35; overflow:hidden; }
+  .vc-f input:focus, .vc-f textarea:focus { border-bottom-color:var(--blue); }
+  .vc-f input::placeholder, .vc-f textarea::placeholder { color:#B9C1D3; font-weight:400; }
+  .vc-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+  /* the weak and strong values, behind the ? of step 1 */
+  .vb-table { width:100%; border-collapse:collapse; margin:0 0 8px; font-size:13.5px; }
+  .vb-table th { text-align:left; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--g2); padding:4px 10px 6px 0; }
+  .vb-table th.strong { color:var(--green); }
+  .vb-table td { padding:5px 12px 5px 0; vertical-align:top; color:var(--g1); line-height:1.35; }
+  .vb-table td:first-child { font-weight:700; font-size:11.5px; color:var(--g2); width:118px; }
+  .vb-wn { font-size:13.5px; color:var(--g1); margin-top:4px; }
+  .vb-wn b { color:var(--navy); }
+  @media (max-width:640px){ .vc-face { padding:18px 18px 16px; } .vc-3 { gap:12px; } .vb-table td:first-child { width:80px; } }
 
-  /* ---------- outcome ---------- */
-  .card-wrap { width:100%; max-width:760px; margin-top:6px; }
-  #card { container-type:inline-size; width:100%; background-color:var(--navy);
-    background-image:radial-gradient(rgba(255,255,255,0.20) 1.1px, transparent 1.1px); background-size:26px 26px; background-position:8px 8px;
-    border-radius:6px; overflow:hidden; padding:5% 5.5%; box-shadow:0 18px 50px rgba(0,10,86,0.22); }
-  .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:3%; margin-bottom:4%; }
-  .card-logo { width:24%; min-width:130px; }
-  .card-logo svg { display:block; width:100%; height:auto; }
-  .card-title { text-align:right; color:var(--white); }
-  .card-title .t { font-weight:700; font-size:3.4cqw; }
-  .card-title .p { font-weight:300; font-size:2.3cqw; color:var(--sky); margin-top:0.3em; }
-  .stmt-wrap { margin-bottom:1%; }
-  .stmt { color:var(--white); font-weight:600; font-size:4.6cqw; line-height:1.22; letter-spacing:-0.01em; }
-  .stmt [contenteditable] { outline:none; border-radius:3px; }
-  .stmt [contenteditable]:focus { background:rgba(255,255,255,0.08); }
-  .blank { color:var(--sky); padding:0 0.1em; text-decoration:underline; text-decoration-color:rgba(159,225,255,0.55); text-decoration-thickness:0.07em; text-underline-offset:0.16em; }
-  .blank:empty { display:inline-block; min-width:3.2em; text-align:center; text-decoration:none; border-bottom:0.1em solid rgba(159,225,255,0.55); }
-  .blank:empty::before { content:attr(data-ph); color:rgba(159,225,255,0.4); font-weight:300; }
+  /* ---------- the add bar (step 2) ---------- */
+  .addbar { display:flex; gap:10px; margin-bottom:18px; max-width:640px; flex-wrap:wrap; }
+  .addbar input { flex:1; min-width:220px; font-family:inherit; font-size:15px; padding:12px 16px; border:1.5px solid var(--hair); border-radius:999px; outline:none; background:var(--white); color:var(--navy); }
+  .addbar input:focus { border-color:var(--blue); }
+  .addbar button { font-family:inherit; font-size:14px; font-weight:600; padding:12px 20px; border-radius:999px; border:2px solid var(--blue); background:var(--blue); color:var(--white); cursor:pointer; white-space:nowrap; }
+
+  /* ---------- the board: the A2's Today and Rewired rows ---------- */
+  .sheet { position:relative; background:var(--white); border-radius:14px; box-shadow:0 10px 34px rgba(0,10,86,0.08); padding:16px; }
+  /* a board wider than the window: a soft edge and an arrow on each side that has more */
+  .more { position:absolute; top:0; bottom:0; width:64px; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden;
+    transition:opacity .2s, visibility .2s; z-index:30; pointer-events:none; }
+  .more.r { right:0; background:linear-gradient(to right, rgba(255,255,255,0), var(--white) 62%); border-radius:0 14px 14px 0; }
+  .more.l { left:0; background:linear-gradient(to left, rgba(255,255,255,0), var(--white) 62%); border-radius:14px 0 0 14px; }
+  .more.on { opacity:1; visibility:visible; }
+  .more button { pointer-events:auto; width:36px; height:36px; border-radius:50%; border:1.5px solid var(--blue); background:var(--white); color:var(--blue);
+    font-family:inherit; font-size:17px; font-weight:700; line-height:1; cursor:pointer; box-shadow:0 3px 10px rgba(0,10,86,0.18); display:flex; align-items:center; justify-content:center; padding:0 0 2px; }
+  .more button:hover { background:var(--blue); color:var(--white); }
+  .board-scroll { overflow-x:auto; padding:2px 2px 40px; margin-bottom:-28px; }
+  .board { position:relative; width:max-content; min-width:100%; }
+  .row { display:flex; border-radius:10px; padding:16px 18px 16px 0; }
+  .row.today { background:var(--cream); }
+  .row.rw { border:1.5px solid var(--edge); background:var(--white); }
+  .row-label { width:40px; flex:none; display:flex; align-items:center; justify-content:center; }
+  .row-label span { writing-mode:vertical-rl; transform:rotate(180deg); font-size:12px; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; color:var(--navy); }
+  .cols { position:relative; display:flex; gap:var(--gap); }
+  .col { width:var(--cw); flex:none; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .row-gap { position:relative; height:42px; }
+  .row-gap svg { position:absolute; left:12px; top:5px; width:16px; height:32px; }
+  .slot { position:relative; width:var(--cw); height:var(--ch); border:1.5px dashed #B6C0D4; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    color:#AEB6C8; font-size:12px; font-weight:300; flex:none; }
+  .slot.filled { border-color:transparent; }
+  .slot .ph2 { display:none; }
+  .slot.can-add { cursor:pointer; }
+  .slot.can-add:hover { border-color:var(--blue); color:var(--blue); background:rgba(214,235,247,0.35); }
+  .slot.can-add:hover .ph1 { display:none; }
+  .slot.can-add:hover .ph2 { display:inline; font-weight:600; }
+  .slot.over, .hexplace.over { outline:3px solid var(--mid); outline-offset:3px; border-radius:10px; }
+
+  /* a task card, as printed: TASK and its number, the task, WHO, three tick boxes */
+  .card { position:relative; width:100%; height:100%; background:var(--white); border:1.5px solid #7D87A6; border-radius:9px; padding:7px 9px 6px;
+    display:flex; flex-direction:column; gap:3px; box-shadow:0 2px 6px rgba(0,10,86,0.10); user-select:none; -webkit-user-select:none; text-align:left; outline:none; }
+  .card:focus-visible { box-shadow:0 0 0 3px rgba(67,156,255,0.45); }
+  .card[data-drag] { cursor:grab; }
+  .card.new { background:var(--ltblue); border-color:#8FB5DD; }
+  .card.ghost { background:transparent; border:1.5px dashed #B6C0D4; box-shadow:none; }
+  .card.ghost .c-label { color:var(--g3); font-weight:500; }
+  .card.ghost .c-type, .card.ghost .c-num { opacity:.6; }
+  .card.dropped { opacity:.55; box-shadow:none; }
+  .card.dropped .c-label { text-decoration:line-through; text-decoration-thickness:2px; }
+  .c-head { display:flex; justify-content:space-between; align-items:center; gap:6px; height:17px; flex:none; }
+  .c-type { font-size:8.5px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--g2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card.new .c-type { color:#2F5F96; font-size:7.5px; letter-spacing:0.04em; }
+  .c-num { width:17px; height:17px; border-radius:50%; border:1px solid var(--g3); font-size:9.5px; font-weight:600; color:var(--g2); display:flex; align-items:center; justify-content:center; flex:none; }
+  .c-tag { font-size:8.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--navy); }
+  .c-label { flex:0 1 auto; min-height:0; font-size:12.5px; font-weight:600; line-height:1.24; color:var(--navy); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word; }
+  .card.ghost .c-label { -webkit-line-clamp:4; }
+  .c-label[contenteditable="true"] { display:block; -webkit-line-clamp:unset; outline:none; background:rgba(0,93,196,0.08); border-radius:4px; cursor:text; overflow:auto; user-select:text; -webkit-user-select:text; }
+  .c-label:empty::before { content:attr(data-ph); color:#9AA9C4; font-weight:400; }
+  .c-who { display:flex; align-items:baseline; gap:5px; font-size:11px; border-bottom:1px solid #D5DBE7; padding-bottom:1px; min-height:18px; flex:none; overflow:hidden; margin-top:auto; }
+  .card.new .c-who { border-bottom-color:#AFC9E4; }
+  .c-who .k { font-size:8px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--g2); flex:none; }
+  .c-who .was { color:var(--g2); font-size:10.5px; white-space:nowrap; flex:0 1 auto; min-width:0; max-width:34%; overflow:hidden; text-overflow:ellipsis; }
+  .c-who input.w { flex:1; min-width:0; width:10px; border:none; background:transparent; font-family:inherit; font-size:11.5px; font-weight:600; color:var(--navy); outline:none; padding:0; text-overflow:ellipsis; }
+  .c-who input.w::placeholder { color:#AEB6C8; font-weight:400; }
+  .c-who .w-ro { font-weight:600; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .c-ticks { display:flex; justify-content:space-between; gap:2px; padding-top:2px; flex:none; }
+  .tk { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; background:none; border:none; font-family:inherit; font-size:8.5px; color:var(--g2); padding:0; cursor:pointer; white-space:nowrap; }
+  span.tk { cursor:inherit; }
+  .tk i { width:11px; height:11px; border:1.5px solid var(--navy); border-radius:2px; display:block; position:relative; background:var(--white); }
+  .tk-assist i { border-color:var(--mid); }
+  .tk-ai i { border-color:var(--blue); }
+  .tk.on { color:var(--navy); font-weight:700; }
+  .tk.on i { background:var(--navy); }
+  .tk-assist.on i { background:var(--mid); }
+  .tk-ai.on i { background:var(--blue); }
+  .tk.on i::after { content:""; position:absolute; left:2.5px; top:0; width:3px; height:6px; border:solid var(--white); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); }
+  button.tk:hover i { box-shadow:0 0 0 2px rgba(0,93,196,0.2); }
+  /* a ticked card takes the colour of its tick: Human stays white, AI assists turns light blue (a tint of its
+     tick's blue, brighter than the pale light blue of a new card), AI does IMD blue */
+  .card.st-human { border-color:var(--navy); }
+  .card.st-assist { background:var(--assist); border-color:var(--mid); }
+  .card.st-ai { background:var(--blue); border-color:var(--blue); }
+  .card.new.st-human, .card.new.st-assist, .card.new.st-ai { border-style:dashed; }
+  .card.new.st-human { background:var(--white); }
+  .card.st-assist .c-type, .card.st-assist .c-who .k, .card.st-assist .c-who .was, .card.st-assist .tk { color:rgba(0,10,86,0.75); }
+  .card.st-assist .tk.on { color:var(--navy); }
+  .card.st-assist .c-num { border-color:rgba(0,10,86,0.5); color:var(--navy); }
+  .card.st-assist .c-who { border-bottom-color:rgba(0,10,86,0.25); }
+  .card.st-assist .c-who input.w::placeholder { color:rgba(0,10,86,0.45); }
+  .card.st-assist .tk i { border-color:var(--navy); background:var(--white); }
+  .card.st-assist .tk.on i { background:var(--navy); }
+  .card.st-ai .c-label, .card.st-ai .c-who input.w, .card.st-ai .c-who .w-ro { color:var(--white); }
+  .card.st-ai .c-type, .card.st-ai .c-who .k, .card.st-ai .c-who .was, .card.st-ai .tk { color:rgba(255,255,255,0.82); }
+  .card.st-ai .tk.on { color:var(--white); }
+  .card.st-ai .c-num { border-color:rgba(255,255,255,0.6); color:var(--white); }
+  .card.st-ai .c-who { border-bottom-color:rgba(255,255,255,0.3); }
+  .card.st-ai .c-who input.w::placeholder { color:rgba(255,255,255,0.55); }
+  .card.st-ai .tk i { border-color:var(--white); background:transparent; }
+  .card.st-ai .tk.on i { background:var(--white); }
+  .card.st-ai .tk.on i::after { border-color:var(--blue); }
+  .card.st-ai .c-label[contenteditable="true"] { background:rgba(255,255,255,0.16); }
+  .card.st-assist:focus-visible, .card.st-ai:focus-visible { box-shadow:0 0 0 3px rgba(0,10,86,0.35); }
+  /* the moves for a card show when you point at it (or tap it, on a touch screen) */
+  .c-tools { display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); padding-top:5px; gap:4px; z-index:40; white-space:nowrap; }
+  .card:hover .c-tools, .card:focus-visible .c-tools, .card:has(button:focus-visible) .c-tools, .card.sel .c-tools, .card.kb .c-tools { display:flex; }
+  .c-tools button { font-family:inherit; font-size:11px; font-weight:600; padding:4px 9px; border-radius:999px; border:1.5px solid var(--blue); background:var(--white);
+    color:var(--blue); cursor:pointer; box-shadow:0 4px 12px rgba(0,10,86,0.15); }
+  .c-tools button:hover { background:var(--blue); color:var(--white); }
+  .card.lifted { opacity:.3; }
+
+  /* the constraint hexagons, green or orange as printed */
+  .hexplace { position:relative; width:var(--hw); height:var(--hh); flex:none; }
+  .hx-ph, .hex { position:absolute; inset:0; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .hx-ph { background:var(--slot); font-size:11px; color:#8E97AB; font-weight:300; }
+  .hexplace.dim .hx-ph { opacity:.4; }
+  .hexplace.can .hx-ph { cursor:pointer; }
+  .hexplace.can:hover .hx-ph { background:#C6D0E3; color:var(--navy); font-weight:600; }
+  .hexplace.can:hover .hx-ph span::before { content:"+ "; }
+  .hex { background:var(--green); color:var(--white); padding:18px 7px; }
+  .hex.sm .hx-l { font-size:10px; }
+  .hex.xs .hx-l { font-size:9px; }
+  .hex.orange { background:var(--orange); }
+  .hexplace.can .hex, .hex[data-drag] { cursor:pointer; }
+  .hex .hx-k { font-size:7px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; opacity:.92; line-height:1.15; margin-bottom:3px; }
+  .hex .hx-l { font-size:11.5px; font-weight:700; line-height:1.2; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow-wrap:break-word; }
+  .hexplace.stay .hex { opacity:.55; }
+  .mini-hex { display:inline-block; width:14px; height:16px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background:var(--green); vertical-align:-3px; margin-right:7px; flex:none; }
+  .mini-hex.orange { background:var(--orange); }
+  .drag-clone { position:fixed; z-index:1000; pointer-events:none; opacity:.93; transform:rotate(-2deg) scale(1.03); filter:drop-shadow(0 12px 22px rgba(0,10,86,0.28)); }
+
+  /* step 3 */
+  .hexlegend { display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin-bottom:12px; font-size:13px; color:var(--g1); }
+  .hexlegend .lg { display:inline-flex; align-items:center; }
+  /* the common constraints, behind the ? of step 3 */
+  .cmenu { display:grid; grid-template-columns:1fr 1fr; gap:18px; font-size:13px; color:var(--g1); line-height:1.4; }
+  .cm-h { display:inline-block; color:var(--white); font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; padding:3px 10px; border-radius:999px; margin-bottom:8px; background:var(--green); }
+  .cm-h.orange { background:var(--orange); }
+  .cmenu p { margin-bottom:6px; }
+  .cmenu b { color:var(--navy); }
+  .cm-foot { grid-column:1 / -1; font-size:12px; color:var(--g2); }
+  .tray { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; font-size:13px; color:var(--g1); }
+  .tray[hidden] { display:none; }
+  .tray .hexplace { width:70px; height:81px; }
+  .tray .hex { padding:12px 8px; }
+  .tray .hex .hx-k { display:none; }
+  @media (max-width:700px){ .cmenu { grid-template-columns:1fr; } }
+
+  /* step 4: how to rebundle, behind the ? (the moves of the A2's blue box) */
+  .bb-car { background:var(--navy); color:var(--white); border-radius:8px; padding:8px 12px; font-size:13px; }
+  .bb-car p { display:flex; gap:8px; align-items:center; margin:2px 0; }
+  .bb-car strong { color:var(--white); }
+  .bb-car svg { width:16px; height:16px; flex:none; }
+  .bb-move { margin:10px 0; color:var(--navy); font-size:13.5px; }
+  .bb-moves { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; font-size:13px; }
+  .bb-moves h4, .bb-two h4 { font-size:12px; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; color:var(--navy); display:flex; gap:6px; align-items:center; margin-bottom:3px; }
+  .bb-n { width:16px; height:16px; border-radius:50%; background:var(--navy); color:var(--white); font-size:10px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .bb-moves em { display:block; color:var(--g2); font-size:12px; margin-top:3px; }
+  .bb-two { border-top:1px solid var(--hair); margin-top:12px; padding-top:10px; font-size:13px; }
+  .bb-two svg { width:20px; height:10px; flex:none; }
+  @media (max-width:760px){ .bb-moves { grid-template-columns:1fr 1fr; } }
+
+  /* step 4: marks drawn on the Rewired row */
+  .loop { position:absolute; border:2px solid var(--navy); border-radius:18px; pointer-events:none; z-index:5; }
+  .loop-tag { position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--white); color:var(--navy); font-size:10.5px; font-weight:700;
+    padding:1px 3px 1px 9px; border-radius:999px; border:1.5px solid var(--navy); pointer-events:auto; display:flex; align-items:center; gap:1px; white-space:nowrap; }
+  .loop-tag button { border:none; background:none; color:var(--g2); cursor:pointer; font-size:14px; line-height:1; padding:0 4px; font-family:inherit; }
+  .loop-tag button:hover { color:var(--navy); }
+  .gapz { position:absolute; top:0; width:28px; height:var(--ch); z-index:20; display:flex; align-items:center; justify-content:center; }
+  .gap-add { width:24px; height:24px; border-radius:50%; border:1.5px solid var(--blue); background:var(--white); color:var(--blue); font-family:inherit; font-size:16px;
+    font-weight:700; line-height:1; cursor:pointer; opacity:0; transition:opacity .12s; box-shadow:0 3px 10px rgba(0,10,86,0.18); display:flex; align-items:center; justify-content:center; padding:0 0 2px; }
+  .gapz:hover .gap-add, .gapz.near .gap-add, .gap-add:focus-visible, .gap-add[aria-expanded="true"] { opacity:1; }
+  .chain-btn { width:34px; height:20px; border:none; background:var(--white); border-radius:6px; cursor:pointer; padding:2px; box-shadow:0 0 0 2px var(--white); }
+  .chain-btn svg { width:100%; height:100%; display:block; }
+  .ov { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; z-index:3; }
+  /* touch screens have no hover: show the + marks, and let a finger drag a card by its top line */
+  .card[data-drag] .c-head, .hex[data-drag] { touch-action:none; }
+  @media (hover:none) {
+    .gap-add { opacity:1; }
+    .slot.can-add .ph1 { display:none; } .slot.can-add .ph2 { display:inline; font-weight:600; color:var(--blue); }
+    .hexplace.can .hx-ph span::before { content:"+ "; }
+  }
+
+  /* popovers: the hexagon editor and the + between two cards */
+  .pop { position:absolute; z-index:600; background:var(--white); border-radius:12px; box-shadow:0 14px 40px rgba(0,10,86,0.28); padding:12px; width:300px; }
+  .pop-q { font-size:12px; font-weight:600; color:var(--g2); margin-bottom:8px; }
+  .pop-opts { display:flex; flex-direction:column; gap:6px; }
+  .pop-opt { display:flex; align-items:center; gap:4px; font-family:inherit; font-size:13px; font-weight:600; color:var(--navy); background:var(--white); border:1.5px solid var(--hair);
+    border-radius:10px; padding:8px 10px; cursor:pointer; text-align:left; }
+  .pop-opt:hover { border-color:var(--blue); }
+  .pop-opt:focus-visible, .hp-sug button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
+  .pop-opt[disabled] { opacity:.45; cursor:default; border-color:var(--hair); }
+  .pop-opt small { display:block; font-weight:400; color:var(--g2); font-size:11.5px; margin-top:1px; }
+  .pop-opt.on.green { border-color:var(--green); background:rgba(25,172,113,0.08); }
+  .pop-opt.on.orange { border-color:var(--orange); background:rgba(252,107,39,0.08); }
+  .pop-opt svg { width:26px; height:12px; flex:none; margin-right:4px; }
+  .hp-write { margin-top:10px; }
+  .hp-write[hidden] { display:none; }
+  .hp-in { width:100%; font-family:inherit; font-size:14px; padding:9px 12px; border:1.5px solid var(--hair); border-radius:10px; outline:none; color:var(--navy); }
+  .hp-in:focus { border-color:var(--blue); }
+  .hp-sug { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .hp-sug button { font-family:inherit; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px; border:1px solid var(--hair); background:var(--ecru); color:var(--g1); cursor:pointer; }
+  .hp-sug button:hover { border-color:var(--blue); color:var(--blue); }
+  .hp-reuse { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:10px; font-size:11.5px; color:var(--g2); }
+  .hp-reuse > span { width:100%; }
+  .hp-reuse button { display:inline-flex; align-items:center; font-family:inherit; font-size:11.5px; font-weight:600; padding:3px 9px 3px 6px; border-radius:999px;
+    border:1px solid var(--hair); background:var(--white); color:var(--g1); cursor:pointer; }
+  .hp-reuse button:hover { border-color:var(--blue); color:var(--blue); }
+  .hp-reuse button:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
+  .hp-reuse .mini-hex { width:10px; height:11px; margin-right:5px; vertical-align:0; flex:none; }
+  .hp-reuse:empty { display:none; }
+  .hp-reuse button { max-width:100%; }
+  .hp-reuse button .t { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hp-count { font-size:11px; color:var(--g2); text-align:right; margin-top:3px; }
+  .hp-count:empty { display:none; }
+  .hp-row { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+  .hp-row button { font-family:inherit; font-size:12.5px; font-weight:600; padding:6px 14px; border-radius:999px; cursor:pointer; border:1.5px solid var(--blue); background:var(--blue); color:var(--white); }
+  .hp-row .hp-del { background:transparent; color:var(--g2); border-color:var(--hair); margin-right:auto; }
+
+  /* under the board in step 4 */
+  .after { margin-top:20px; max-width:900px; }
+  .summary { font-size:13px; color:var(--g2); margin-bottom:12px; }
+  /* under the board: your value, then the test */
+
+  /* ---------- step 5: the final card, the IMD logo and the line ---------- */
+  /* the white card is as wide as the orange swap-test banner under it: both fill .final, a column as wide as
+     the banner (never narrower than the card used to be). #card's ecru frame is the PNG's margin; on the page
+     it matches the background, so it reaches out past the column and the white card lines up with the banner.
+     The banner keeps its place while it is hidden, so nothing jumps when it appears. Everything on the card is
+     sized in cqw, so a wider card is a bigger card. */
+  .final { display:grid; width:fit-content; min-width:min(460px, 100%); max-width:100%; }
+  #card { display:flex; padding:22px; background:var(--ecru); border-radius:14px; }
+  #card { margin:0 -22px; }
+  @media (max-width:640px){ #card { padding:14px; margin:0 -14px; } }   /* main's padding is 14px there */
+  .pc { container-type:inline-size; width:100%; min-height:300px; background:var(--white); border-radius:8px; box-shadow:0 10px 30px rgba(0,10,86,0.14);
+    padding:26px 28px; display:flex; flex-direction:column; }
+  .pc-logo { width:36cqw; }
+  .pc-logo svg { display:block; width:100%; height:auto; }
+  .stmt { margin-top:8cqw; font-size:5.7cqw; font-weight:700; color:var(--navy); line-height:1.32; letter-spacing:-0.01em; }
+  .blank { color:var(--blue); padding:0 0.08em; outline:none; text-decoration:underline; text-decoration-color:rgba(0,93,196,0.45); text-decoration-thickness:0.06em; text-underline-offset:0.17em; }
+  .blank:focus { background:rgba(214,235,247,0.6); border-radius:3px; }
+  .blank:empty { display:inline-block; min-width:4em; text-align:center; text-decoration:none; border-bottom:0.08em solid rgba(0,93,196,0.45); }
+  .blank:empty::before { content:attr(data-ph); color:rgba(0,93,196,0.38); font-weight:400; }
   .exporting .blank:empty::before { content:""; }
   /* a blank and the comma or full stop after it stay on one line; the blank's own text still wraps */
   .glue { white-space:nowrap; }
   .glue > .blank { white-space:normal; }
-  .card-footer { display:flex; justify-content:space-between; align-items:baseline; gap:2%; margin-top:4.5%; padding-top:2.2cqw; border-top:1px solid rgba(255,255,255,0.22); }
-  .card-tag { color:rgba(255,255,255,0.75); font-weight:300; font-size:1.9cqw; }
-  .card-program { color:rgba(255,255,255,0.55); font-weight:300; font-size:1.7cqw; white-space:nowrap; text-decoration:none; }
+  .sharpen { width:100%; max-width:760px; margin-top:16px; }
+  .sharpen.off { visibility:hidden; }   /* not [hidden]: it keeps its place, so the card does not change width */
+  .sharpen .tip { display:flex; }
+  .tip { position:relative; display:inline-flex; align-items:center; gap:12px; flex-wrap:wrap; background:#FC6B27; color:var(--white);
+    font-size:13.5px; font-weight:600; padding:9px 14px; border-radius:10px; max-width:100%; }
+  .tip strong { font-weight:800; }
+  .tip.up::before { content:""; position:absolute; top:-7px; left:28px; border:7px solid transparent; border-top:none; border-bottom-color:#FC6B27; }
+  .tip .tip-q { width:22px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-family:inherit; font-size:12px; font-weight:700; line-height:1;
+    border-radius:999px; border:1.5px solid var(--white); background:transparent; color:var(--white); cursor:pointer; }
+  .tip .tip-q:hover, .tip .tip-q[aria-expanded="true"] { background:var(--white); color:#FC6B27; }
+  .sharpen .why-body { margin:10px 0 0; contain:inline-size; }   /* the example never widens the column */
 
-  .nav { max-width:1000px; margin:26px auto 60px; padding:0 22px; display:flex; justify-content:space-between; gap:10px; }
+  .nav { max-width:1260px; margin:26px auto 60px; padding:0 22px; display:flex; justify-content:space-between; gap:10px; }
   .btn { font-family:inherit; font-size:15px; font-weight:600; padding:13px 26px; border-radius:999px; cursor:pointer;
     border:2px solid var(--blue); background:var(--blue); color:var(--white); display:inline-flex; align-items:center; gap:8px; }
   .btn.ghost { background:transparent; color:var(--blue); }
   .btn:disabled { opacity:0.35; cursor:default; }
-  .actions { display:flex; justify-content:center; gap:12px; margin-top:20px; flex-wrap:wrap; }
+  .actions { display:flex; justify-content:flex-start; gap:12px; margin-top:20px; flex-wrap:wrap; }
   /* Email or download menu, same as the LTAIS card page */
   .menu-wrap { position:relative; }
   .btn svg { width:17px; height:17px; flex:none; }
   .btn .chev { width:13px; height:13px; transition:transform 0.15s ease; }
   .btn[aria-expanded="true"] .chev { transform:rotate(180deg); }
-  .menu { position:absolute; top:calc(100% + 10px); left:50%; transform:translateX(-50%); background:var(--white); border-radius:14px;
+  .menu { position:absolute; top:calc(100% + 10px); left:0; background:var(--white); border-radius:14px;
     box-shadow:0 10px 34px rgba(0,10,86,0.22); padding:8px; min-width:235px; z-index:100; }
   .menu-item { font-family:inherit; font-size:15px; font-weight:600; color:var(--navy); background:none; border:none; border-radius:9px; cursor:pointer;
     width:100%; text-align:left; padding:12px 14px; display:flex; align-items:center; gap:11px; white-space:nowrap; }
@@ -230,16 +376,16 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .email-dlg .btn:disabled { opacity:0.5; cursor:default; }
   .email-dlg .err { color:#B3261E; font-size:13px; margin-top:10px; min-height:1em; }
   /* footer: Start over in the middle; copyright left and Facilitator View right on the row below */
-  .foot { max-width:1000px; margin:30px auto 24px; padding:0 22px; }
+  .foot { max-width:1260px; margin:30px auto 24px; padding:0 22px; }
   .foot-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-top:10px; }
   .copyright { margin:0; font-size:11.5px; font-weight:300; color:rgba(0,10,86,0.4); }
   .restart-link { display:block; width:max-content; margin:0 auto; font-size:12px; font-weight:300; color:rgba(0,10,86,0.28); text-decoration:none; }
   .restart-link:hover, .fac-link:hover { color:var(--blue); }
   .fac-link { font-size:12px; font-weight:300; color:rgba(0,10,86,0.28); text-decoration:none; }
   .toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--navy); color:var(--white);
-    font-size:14px; padding:12px 22px; border-radius:999px; opacity:0; transition:all .3s ease; pointer-events:none; box-shadow:0 8px 24px rgba(0,10,86,0.35); z-index:50; }
+    font-size:14px; padding:12px 22px; border-radius:999px; opacity:0; transition:all .3s ease; pointer-events:none; box-shadow:0 8px 24px rgba(0,10,86,0.35); z-index:900; max-width:calc(100vw - 32px); text-align:center; }
   .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  @media (max-width:640px) { header.top { flex-direction:column; align-items:flex-start; } .steps { margin-left:0; } }
+  @media (max-width:640px) { header.top { flex-direction:column; align-items:flex-start; } .steps { margin-left:0; } main { padding:24px 14px 16px; } .sheet { padding:10px; } }
 </style>
 </head>
 <body>
@@ -247,90 +393,134 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 <header class="top">
   <span class="brand" data-m="brand"></span>
   <div class="steps" id="steps">
-    <button class="step-btn" data-s="0" data-m="step1"></button>
+    <button class="step-btn" data-s="0">1 · Value</button>
     <button class="step-btn" data-s="1">2 · Unbundle</button>
     <button class="step-btn" data-s="2">3 · Constraints</button>
     <button class="step-btn" data-s="3">4 · Rebundle</button>
-    <button class="step-btn" data-s="4">5 · Outcome</button>
+    <button class="step-btn" data-s="4">5 · Rewire</button>
   </div>
 </header>
 
 <main>
+  <!-- 1 · Value: the front of the Value card print; its back (weak and strong values) is behind the ? -->
   <section class="screen" id="screen-0">
     <h1 class="q" data-m="q1"></h1>
     <p class="hint" data-m="hint1"></p>
-    <div class="why-body" data-why="0" hidden></div>
-    <input class="name-input" id="processName" data-m-ph="placeholder1" spellcheck="true">
+    <div class="why-body" data-why="0" hidden>
+      <div class="why-extra">
+        <table class="vb-table">
+          <tr><th></th><th>Weak value</th><th class="strong">Strong value</th></tr>
+          <tr><td>Sales</td><td>“AI is used in 80% of our quotes.”</td><td>“By June 2027, quote to order takes 2 days, not 6.”</td></tr>
+          <tr><td>Customer service</td><td>“Every agent gets an AI assistant.”</td><td>“By March 2027, we solve 7 in 10 questions on the first contact, up from 4.”</td></tr>
+          <tr><td>Finance</td><td>“Finance becomes AI-first.”</td><td>“By December 2027, customers pay us in 35 days, not 55.”</td></tr>
+        </table>
+        <p class="vb-wn"><b>We will not</b> let AI send a large quote without a person’s check.</p>
+        <p class="vb-wn"><b>We will not</b> let AI answer customers until our product data is clean.</p>
+      </div>
+    </div>
+    <div class="vcard">
+      <div class="vc-face" id="vcFront">
+        <label class="vc-f"><span class="vc-k" data-m="whatLabel"></span><input data-k="processName" data-m-ph="whatPh" maxlength="140" autocomplete="off"></label>
+        <label class="vc-f"><span class="vc-k">The impact I will create <i>what a customer or the P&amp;L will notice</i></span><textarea data-k="impact" rows="1" maxlength="300"></textarea></label>
+        <div class="vc-3">
+          <label class="vc-f"><span class="vc-k">From</span><input data-k="vfrom" maxlength="60" autocomplete="off" placeholder="today, e.g. 4 in 10"></label>
+          <label class="vc-f"><span class="vc-k">To</span><input data-k="vto" maxlength="60" autocomplete="off" placeholder="goal, e.g. 7 in 10"></label>
+          <label class="vc-f"><span class="vc-k">By</span><input data-k="vby" maxlength="60" autocomplete="off" placeholder="a date, e.g. March 2027"></label>
+        </div>
+        <label class="vc-f"><span class="vc-k">We will not <i>where AI must stop, or what must be ready first</i></span><textarea data-k="willNot" rows="1" maxlength="300"></textarea></label>
+      </div>
+    </div>
   </section>
 
+  <!-- 2 · Unbundle: the task cards, in the Today row -->
   <section class="screen" id="screen-1" hidden>
-    <h1 class="q">Unbundle it into tasks</h1>
-    <p class="hint" id="hint2">Type a task and press Enter, or paste a list separated by commas or semicolons. Point at a task to choose who does it: <strong>Human</strong>, <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> to rename.</p>
+    <h1 class="q" data-m="q2"></h1>
+    <p class="hint" data-m-html="hint2"></p>
     <div class="why-body" data-why="1" hidden></div>
-    <div class="addbar"><input id="taskInput" placeholder="Add a task…"><button id="taskAdd">Add</button>
-      <span class="note">Enter adds one. A comma or semicolon list adds several at once. To move a task, point at it and use the arrows, or drag it.</span></div>
-    <div class="legend">
-      <span><span class="sw" style="background:#fff;border:1.5px solid #005DC4"></span>Human</span>
-      <span><span class="sw" style="background:#D7EAF7"></span>AI assists</span>
-      <span><span class="sw" style="background:#005DC4"></span>AI does</span>
-    </div>
-    <div class="lane empty" id="taskLane"></div>
+    <div class="addbar"><input id="taskInput" placeholder="Write a task and press Enter" maxlength="90" autocomplete="off"><button id="taskAdd" type="button">Add</button></div>
+    <div class="sheet"><div class="board-scroll"><div class="board" id="board1"></div></div></div>
   </section>
 
+  <!-- 3 · Constraints: the hexagons, above the cards -->
   <section class="screen" id="screen-2" hidden>
-    <h1 class="q">Find the constraints</h1>
+    <h1 class="q">Find the constraint behind each task</h1>
     <p class="hint" data-m-html="hint3"></p>
-    <div class="why-body" data-why="2" hidden></div>
-    <div class="lane-label">The tasks (for reference)</div>
-    <div class="lane empty" id="taskLane2"></div>
-    <p class="link-banner" id="linkBanner">Linking mode: click the tasks above that this constraint sits under. Click <b>Link</b> again to finish.</p>
-    <div class="addbar"><input id="constrInput" placeholder="Add a constraint…"><button id="constrAdd">Add</button>
-      <span class="note">Mark each one eroded, endures or emerges.</span></div>
-    <div class="legend">
-      <span><span class="sw" style="background:#F5F4EE;border:1px solid #ddd"></span>Eroded</span>
-      <span><span class="sw" style="background:#D7EAF7"></span>Endures</span>
-      <span><span class="sw" style="background:#000A56"></span>Emerges</span>
+    <div class="why-body wide" data-why="2" hidden>
+      <div class="why-extra cmenu">
+        <div>
+          <span class="cm-h">AI often removes</span>
+          <p><b>Capacity.</b> There is more work than people to do it.</p>
+          <p><b>Knowledge.</b> Only an expert knows the answer, and it is written down somewhere. If it lives only in someone’s head, it stays.</p>
+          <p><b>Information.</b> The facts sit in many places, and someone has to pull them together.</p>
+          <p><b>Language.</b> Someone has to speak the customer’s language.</p>
+          <p><b>Availability.</b> Someone has to answer at night and at weekends.</p>
+        </div>
+        <div>
+          <span class="cm-h orange">Often stays or is new</span>
+          <p><b>Accountability.</b> When it goes wrong, people come to you, not to the AI.</p>
+          <p><b>Trust.</b> The customer wants a person they know.</p>
+          <p><b>Presence.</b> The work needs hands on site.</p>
+          <p><b>The law.</b> A rule says a person must decide, sign or label what AI made.</p>
+          <p><b>New cases.</b> Nobody has seen this before, so there is no past answer.</p>
+          <p><b>Priorities.</b> Goals clash, and someone has to choose.</p>
+          <p><b>Checking.</b> AI work can look right and still be wrong, so a person must check it closely.</p>
+        </div>
+        <p class="cm-foot">Your own is fine too. One constraint per hexagon. Several on one task? If one of them stays, write that one.</p>
+      </div>
     </div>
-    <div class="lane-label">Constraints</div>
-    <div class="lane empty" id="constrLane" style="flex-direction:column; align-items:stretch;"></div>
+    <div class="hexlegend">
+      <span class="lg"><span class="mini-hex"></span>AI removes the constraint</span>
+      <span class="lg"><span class="mini-hex orange"></span>The constraint stays or is new</span>
+    </div>
+    <div class="tray" id="tray" hidden></div>
+    <div class="sheet"><div class="board-scroll"><div class="board" id="board2"></div></div></div>
   </section>
 
+  <!-- 4 · Rebundle: the board's Today and Rewired rows; the moves of the A2's blue box are behind the ? -->
   <section class="screen" id="screen-3" hidden>
-    <h1 class="q">Rebundle</h1>
-    <p class="hint">Your tasks are copied below, ready to rework. Drag a task onto another to merge them, or select two or more and press <strong>Merge</strong>. Add new tasks for what is emerging. Delete what is gone. Your original tasks stay at the bottom, unchanged.</p>
-    <div class="why-body" data-why="3" hidden></div>
-    <div class="lane-label" data-m="afterLabel"></div>
-    <div class="addbar"><input id="rebInput" placeholder="Add a new task or role…"><button id="rebAdd">Add</button></div>
-    <div class="mode-row">
-      <button class="mode-btn" id="mergeMode">Select to merge</button>
-      <button class="merge-go" id="mergeGo">Merge selected →</button>
-      <span class="mode-hint" id="modeHint">To move a task, point at it and use the arrows, or drag it.</span>
+    <h1 class="q solo" data-m="q4"></h1>
+    <div class="why-body wide" data-why="3" hidden>
+      <div class="why-extra">
+        <div class="bb-car">
+          <p><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="2.4"/></svg><span><strong>New tyres:</strong> AI does a task faster, and the work stays the same.</span></p>
+          <p><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 9.2 4.4 5.6C4.7 4.9 5.3 4.5 6 4.5h4c.7 0 1.3.4 1.6 1.1L13 9.2c.6.2 1 .7 1 1.4V12h-1.2a1.6 1.6 0 0 1-3.2 0H6.4a1.6 1.6 0 0 1-3.2 0H2v-1.4c0-.7.4-1.2 1-1.4Zm1.5-.2h7l-1-2.7c-.1-.3-.4-.5-.7-.5H6.2c-.3 0-.6.2-.7.5L4.5 9Z"/></svg><span><strong>A new car:</strong> you change who does what, how the work fits together, and how people are trained and judged.</span></p>
+          <p><span><strong>The test:</strong> can your Rewired row reach the TO of your value by its date? If not, you only changed the tyres.</span></p>
+        </div>
+        <p class="bb-move">Move each task down: drag it, or point at it and press <b>Move down</b>. Its orange hexagon moves with it; green ones stay behind. An arrow shows where it came from.</p>
+        <div class="bb-moves">
+          <div><h4><span class="bb-n">1</span>Hand over</h4><p>No constraint left? Move the task down, tick AI does, and write in WHO the person who answers for the result.</p><em>AI can do the task, but it cannot take the blame.</em></div>
+          <div><h4><span class="bb-n">2</span>Drop</h4><p>Nobody needs the task once AI is in? Point at it and press Drop.</p><em>It only worked around a constraint that AI removed.</em></div>
+          <div><h4><span class="bb-n">3</span>Merge</h4><p>Does doing one task help with the next, or must one person answer for the whole case? Put them side by side and press + between them.</p><em>One owner and fewer handoffs, so the work moves faster.</em></div>
+          <div><h4><span class="bb-n">4</span>Add</h4><p>What new work does AI bring? Click an empty place in the Rewired row for a light blue card, and give it an orange hexagon.</p><em>Someone has to check, teach and correct the AI.</em></div>
+        </div>
+        <div class="bb-two"><h4><svg viewBox="0 0 10.4 4.6" fill="none" stroke="#000A56" stroke-width="0.8"><rect x="0.4" y="0.4" width="6.2" height="3.8" rx="1.9"/><rect x="3.8" y="0.4" width="6.2" height="3.8" rx="1.9"/></svg>The AI chain</h4>
+          <p>Does AI now do several tasks in a row? Put them side by side and link them into one chain with the + between them. One person checks the end result and answers for it. AI work can look right and still be wrong, so the check takes time: give it its own card.</p></div>
+      </div>
     </div>
-    <div id="mergeTip"></div>
-    <div class="lane empty" id="rebLane"></div>
-    <p class="counter" id="counter"></p>
-    <div class="lane-label">Before: your original tasks (frozen)</div>
-    <div class="lane empty before-wrap" id="beforeLane"></div>
+    <div class="sheet">
+      <div class="board-scroll"><div class="board" id="board3"></div></div>
+    </div>
+    <div class="after">
+      <p class="summary" id="summary"></p>
+    </div>
   </section>
 
+  <!-- 5 · Rewire: the final card, the IMD logo and the line -->
   <section class="screen" id="screen-4" hidden>
-    <div class="card-wrap">
-      <div id="card">
-        <div class="card-top">
-          <div class="card-logo" aria-label="IMD, real learning, real impact"><svg viewBox="0 0 1920 298.9" xmlns="http://www.w3.org/2000/svg" fill="#FFFFFF">
+    <div class="final">
+    <div id="card">
+      <div class="pc">
+        <div class="pc-logo" role="img" aria-label="IMD, real learning, real impact"><svg viewBox="0 0 1920 298.9" xmlns="http://www.w3.org/2000/svg" fill="#005DC4">
         <path d="M13.9 0 8.1 14.3C41.1 14.3 49.6 37.8 49.6 62L49.6 214.4C49.6 238.7 38.9 262.1 5.9 262.1L-0.1 276.4 144.5 276.4 150.3 262.1C117.3 262.1 108.8 238.6 108.8 214.4L108.8 62.1C108.8 37.8 119.5 14.4 152.5 14.4L158.4 0 13.9 0ZM609.1 0 603.2 14.6C656 22.2 684.2 63.6 684.2 126.9 684.2 213.2 627.8 254.2 567 254.2L537.6 254.2 537.6 62.1C537.6 37.8 548.3 14.4 581.3 14.4L587 0 457.3 0 386.2 180.6 315.9 0 180.4 0 174.5 14.3C207.5 14.3 216.2 37.8 216.2 62L216.2 214.4C216.2 238.7 205.5 262.1 172.5 262.1L166.7 276.4 311.2 276.4 316.8 262.1C283.8 262.1 275.4 238.6 275.4 214.4L275.4 48.5 367.2 276.5 383.9 276.5 478.5 41.4 478.5 214.5C478.5 238.8 465.5 262.2 432.5 262.2L426.9 276.5 572.3 276.5C674.4 276.5 754.7 229.2 754.7 132.9 754.6 55.7 702.5 0 610.7 0L609.1 0Z"/>
         <path d="M943.2 0.2 966.1 0.2 854.9 276.5 831.9 276.5Z"/>
         <path d="M1826.5 197 1809.1 197 1809.1 174.3 1797.5 174.3 1793.5 197.1 1780.4 197.1 1780.4 208.7 1793 208.7 1793 255.6C1793 259.8 1793.6 263.3 1794.8 266.2 1796 269.1 1798.2 271.4 1801.4 272.9 1804.6 274.5 1809 275.2 1814.8 275.2 1817.9 275.2 1820.4 275.1 1822.4 274.7 1824.4 274.4 1825.9 274.1 1826.9 273.7L1826.9 263.3 1817.8 263.3C1815.6 263.3 1813.9 263.1 1812.6 262.8 1811.3 262.5 1810.4 261.7 1809.9 260.5 1809.4 259.3 1809.1 257.5 1809.1 254.9L1809 208.6 1826.4 208.6 1826.4 197ZM1721.5 200.7C1716.1 204.1 1711.9 208.9 1709.1 215 1706.3 221.1 1704.8 228.2 1704.8 236.2 1704.8 244.8 1706.3 252 1709.4 258 1712.5 264 1716.7 268.5 1722.2 271.6 1727.6 274.7 1733.9 276.2 1741 276.2 1746.7 276.2 1751.8 275.1 1756.3 272.9 1760.8 270.7 1764.5 267.6 1767.3 263.7 1770.1 259.8 1771.8 255.2 1772.4 250L1758.7 250C1758.3 252.4 1757.4 254.6 1755.9 256.8 1754.4 259 1752.5 260.8 1750 262.2 1747.5 263.6 1744.6 264.3 1741.3 264.3 1734.3 264.3 1729.1 261.7 1725.4 256.6 1721.8 251.5 1720 244.6 1720 236 1720 226.6 1722 219.6 1725.9 215.1 1729.8 210.6 1734.9 208.3 1741.1 208.3 1744.5 208.3 1747.4 209 1749.9 210.3 1752.4 211.6 1754.4 213.4 1755.8 215.6 1757.3 217.8 1758.2 220.2 1758.7 222.7L1772.6 222.7C1772 217.3 1770.3 212.6 1767.5 208.5 1764.7 204.4 1761 201.3 1756.5 199 1752 196.7 1746.8 195.6 1741 195.6 1733.4 195.6 1726.9 197.3 1721.5 200.7M1643.1 261.5C1640.2 259.2 1638.7 255.9 1638.7 251.8 1638.7 248.2 1639.7 245.2 1641.7 243 1643.7 240.8 1646.5 239.2 1650.3 238.1 1654 237.1 1658.6 236.5 1663.9 236.4L1674.4 236.2 1674.4 249C1674.4 251 1673.7 253 1672.6 254.9 1671.4 256.8 1669.9 258.5 1667.9 260 1666 261.5 1663.8 262.7 1661.4 263.6 1659 264.5 1656.6 264.9 1654.1 264.9 1649.7 265 1646 263.8 1643.1 261.5M1664 272.8C1668.4 270.5 1672.1 266.4 1675 260.5L1676.3 274.8 1689.9 274.8 1689.9 220.6C1689.9 215.3 1688.8 210.8 1686.6 207.1 1684.4 203.4 1681 200.6 1676.4 198.7 1671.9 196.8 1666 195.8 1659 195.8 1652.6 195.8 1647.1 196.7 1642.4 198.5 1637.7 200.3 1634 203 1631.3 206.5 1628.6 210 1627.1 214.4 1626.8 219.5L1640.8 219.5C1641.8 215.1 1643.9 212 1647.1 210.1 1650.3 208.2 1654 207.3 1658.2 207.3 1663.7 207.3 1667.8 208.5 1670.4 211 1673 213.6 1674.4 217.1 1674.4 221.5L1674.4 227.1 1661.6 227.5C1648.2 227.8 1638.5 230 1632.4 234.3 1626.3 238.6 1623.2 245 1623.2 253.6 1623.2 258.4 1624.3 262.5 1626.5 265.9 1628.7 269.3 1631.7 271.9 1635.6 273.7 1639.5 275.5 1643.9 276.4 1648.9 276.4 1654.6 276.2 1659.6 275 1664 272.8M1566.9 260C1563.8 257.4 1561.6 253.9 1560 249.6 1558.5 245.3 1557.7 240.5 1557.7 235.2 1557.7 227.2 1559.4 220.6 1562.9 215.4 1566.4 210.3 1571.5 207.7 1578.2 207.7 1584.8 207.7 1589.8 210.2 1593.3 215.1 1596.8 220 1598.6 226.7 1598.6 235.2 1598.6 245.1 1596.7 252.3 1592.9 256.9 1589.1 261.5 1584.2 263.8 1578.2 263.8 1573.7 263.9 1569.9 262.6 1566.9 260M1557.8 298.8 1557.8 261.3C1558.7 263 1559.8 264.7 1561.2 266.4 1562.6 268.1 1564.2 269.7 1566.2 271.2 1568.1 272.7 1570.4 273.9 1573 274.8 1575.6 275.7 1578.4 276.2 1581.6 276.2 1588.2 276.2 1594 274.6 1598.9 271.5 1603.7 268.4 1607.5 263.8 1610.1 257.7 1612.7 251.6 1614 244 1614 235 1614 226.1 1612.7 218.7 1610.1 212.8 1607.5 207 1603.8 202.6 1599.1 199.8 1594.4 197 1589 195.6 1582.9 195.6 1579.6 195.6 1576.7 196 1574 196.9 1571.3 197.8 1568.9 198.9 1566.9 200.3 1564.8 201.7 1563 203.3 1561.5 204.9 1560 206.6 1558.8 208.3 1557.8 210L1557.7 197.1 1541.6 197.1 1541.6 298.8 1557.8 298.8ZM1429.7 274.7 1429.7 223.5C1429.7 220.2 1430.5 217.4 1432.2 215.3 1433.9 213.2 1436 211.6 1438.5 210.6 1441 209.6 1443.5 209.1 1446 209.1 1448.2 209.1 1450.5 209.6 1452.8 210.6 1455.1 211.6 1457 213 1458.5 215 1460 216.9 1460.8 219.4 1460.8 222.2L1460.8 274.8 1476.9 274.8 1476.9 223.6C1476.9 220 1477.8 217.2 1479.5 215 1481.3 212.9 1483.4 211.4 1485.9 210.5 1488.4 209.6 1490.8 209.1 1493.1 209.1 1495.7 209.1 1498.1 209.6 1500.3 210.6 1502.6 211.6 1504.4 213.3 1505.9 215.7 1507.3 218.1 1508 221.4 1508 225.7L1508 274.8 1524.1 274.8 1524.1 223.9C1524.1 218.3 1523.3 213.7 1521.7 210 1520.1 206.4 1518.1 203.5 1515.5 201.4 1513 199.3 1510.2 197.8 1507.3 197 1504.4 196.1 1501.5 195.7 1498.7 195.7 1493.6 195.7 1489 196.9 1484.9 199.2 1480.8 201.6 1477.5 204.6 1475.1 208.3 1473.7 205.6 1471.8 203.2 1469.4 201.4 1467 199.5 1464.3 198.1 1461.4 197.2 1458.5 196.3 1455.7 195.8 1452.9 195.8 1446.9 195.8 1442 197.1 1438.2 199.6 1434.4 202.1 1431.4 205.1 1429.2 208.5L1429.2 197.3 1413.6 197.3 1413.6 274.9 1429.7 274.9ZM1376.9 182.1 1393 182.1 1393 166.3 1376.9 166.3 1376.9 182.1ZM1377.3 274.7 1392.8 274.7 1392.8 197.1 1377.3 197.1 1377.3 274.7ZM1326.9 275.3C1328.2 275 1329.5 274.7 1330.8 274.3L1330.8 264.1 1326.8 264C1323.8 263.8 1321.7 262.7 1320.2 260.8 1318.8 258.9 1318.1 256.1 1318.1 252.5L1318.1 163.2 1302.3 163.2 1302.3 254.2C1302.3 256.9 1302.5 259.6 1303 262.2 1303.5 264.8 1304.4 267.1 1305.9 269.1 1307.3 271.1 1309.5 272.7 1312.2 273.9 1315 275.1 1318.7 275.7 1323.3 275.7 1324.4 275.7 1325.6 275.6 1326.9 275.3M1236 261.5C1233.1 259.2 1231.6 255.9 1231.6 251.8 1231.6 248.2 1232.6 245.2 1234.6 243 1236.6 240.8 1239.4 239.2 1243.2 238.1 1247 237 1251.5 236.5 1256.8 236.4L1267.3 236.2 1267.3 249C1267.3 251 1266.6 253 1265.5 254.9 1264.3 256.8 1262.8 258.5 1260.8 260 1258.9 261.5 1256.7 262.7 1254.3 263.6 1251.9 264.5 1249.5 264.9 1247 264.9 1242.6 265 1238.9 263.8 1236 261.5M1256.9 272.8C1261.3 270.5 1265 266.4 1267.9 260.5L1269.2 274.8 1282.8 274.8 1282.8 220.6C1282.8 215.3 1281.7 210.8 1279.5 207.1 1277.3 203.4 1273.9 200.6 1269.3 198.7 1264.8 196.8 1258.9 195.8 1251.9 195.8 1245.5 195.8 1240 196.7 1235.3 198.5 1230.6 200.3 1226.9 203 1224.2 206.5 1221.5 210 1220 214.4 1219.7 219.5L1233.7 219.5C1234.7 215.1 1236.8 212 1240 210.1 1243.2 208.2 1246.9 207.3 1251.1 207.3 1256.6 207.3 1260.7 208.5 1263.3 211 1265.9 213.6 1267.3 217.1 1267.3 221.5L1267.3 227.1 1254.5 227.5C1241.1 227.8 1231.4 230 1225.3 234.3 1219.2 238.6 1216.1 245 1216.1 253.6 1216.1 258.4 1217.2 262.5 1219.4 265.9 1221.6 269.3 1224.6 271.9 1228.5 273.7 1232.4 275.5 1236.8 276.4 1241.8 276.4 1247.5 276.2 1252.5 275 1256.9 272.8M1153.7 218.9C1155.2 215.5 1157.4 212.8 1160.3 210.6 1163.3 208.5 1167 207.4 1171.4 207.4 1175.8 207.4 1179.4 208.4 1182.2 210.3 1185.1 212.2 1187.2 214.8 1188.6 218.2 1190 221.5 1190.7 225.2 1190.7 229.3L1151.4 229.3C1151.5 225.7 1152.2 222.2 1153.7 218.9M1206.1 239.6 1206.1 234.3C1206.1 226.4 1204.8 219.6 1202.1 213.9 1199.4 208.1 1195.6 203.6 1190.4 200.4 1185.3 197.2 1179 195.6 1171.5 195.6 1163.9 195.6 1157.4 197.4 1152 200.9 1146.6 204.4 1142.5 209.2 1139.6 215.4 1136.7 221.6 1135.3 228.7 1135.3 236.7 1135.3 244.9 1136.9 251.9 1140 257.8 1143.1 263.7 1147.5 268.2 1153.1 271.4 1158.7 274.6 1165.2 276.2 1172.5 276.2 1177.7 276.2 1182.6 275.3 1187.3 273.4 1192 271.5 1196 268.7 1199.3 265 1202.6 261.3 1204.7 256.8 1205.6 251.5L1190.7 251.5C1189.6 255.7 1187.4 258.8 1184.1 260.9 1180.7 263 1176.7 264.1 1172.1 264.1 1167.5 264.1 1163.6 263 1160.5 260.9 1157.4 258.8 1155.1 255.9 1153.6 252.2 1152.1 248.5 1151.3 244.4 1151.3 239.7L1206.1 239.7ZM1061.5 216.3 1061.5 179 1086.9 179C1093.4 179 1098.5 180.6 1102.2 183.6 1106 186.7 1107.9 191.3 1107.9 197.3 1107.9 203.4 1105.8 208.1 1101.7 211.4 1097.5 214.7 1091.7 216.3 1084.1 216.3L1061.5 216.3ZM1103.8 226.5C1107.3 225.1 1110.5 223.2 1113.7 220.7 1116.8 218.3 1119.4 215.1 1121.4 211.2 1123.4 207.3 1124.4 202.4 1124.4 196.6 1124.4 190.4 1123.1 185 1120.5 180.5 1117.9 176 1113.9 172.4 1108.6 170 1103.3 167.5 1096.6 166.3 1088.6 166.3L1045.5 166.3 1045.5 274.8 1061.6 274.8 1061.6 229.4 1088.8 229.4 1108 274.8 1124.9 274.8 1103.8 226.5Z"/>
         <path d="M1863.2 68.7C1860.1 66.1 1858.6 62.5 1858.6 57.9 1858.6 53.1 1860.2 49.3 1863.4 46.6 1866.6 43.9 1870.9 42.5 1876.1 42.5 1881.3 42.5 1885.5 43.8 1888.7 46.5 1891.9 49.2 1893.5 53 1893.5 57.9 1893.5 62.7 1891.9 66.3 1888.7 68.8 1885.5 71.3 1881.3 72.6 1876.1 72.6 1870.6 72.6 1866.3 71.3 1863.2 68.7M1858.9 124.6C1854.6 122.5 1852.4 119.5 1852.4 115.6 1852.4 113.4 1853.1 111.5 1854.4 109.7 1855.7 107.9 1857.4 106.5 1859.4 105.5 1861.4 104.5 1863.5 104 1865.5 104.1L1886.2 105.5C1890.6 105.8 1894 106.9 1896.3 108.7 1898.5 110.5 1899.7 112.9 1899.7 115.8 1899.7 119.7 1898 122.6 1894.5 124.6 1891 126.6 1885.9 127.6 1879 127.6 1869.9 127.7 1863.2 126.7 1858.9 124.6M1905.6 130.8C1912.1 126.3 1915.3 120.5 1915.3 113.4 1915.3 107.2 1913.1 102.2 1908.6 98.5 1904.1 94.8 1897.6 92.6 1889.1 92.1 1885.6 91.9 1882.4 91.6 1879.5 91.5 1876.6 91.4 1874.3 91.2 1872.4 91 1867.2 90.7 1863.5 90.2 1861.3 89.7 1859 89.2 1857.9 88.2 1857.9 86.8 1857.9 85.7 1858.8 84.7 1860.5 83.8 1862.3 82.9 1865.5 82.3 1870.1 82.2 1870.8 82.3 1871.8 82.4 1872.9 82.4 1874 82.4 1874.9 82.4 1875.6 82.4 1883 82.4 1889.1 81.3 1894 79 1898.9 76.7 1902.6 73.7 1905 70 1907.4 66.2 1908.7 62.1 1908.7 57.6 1908.7 56.1 1908.5 54.4 1908.1 52.6 1907.7 50.8 1907.1 49.1 1906.4 47.6L1919.9 45.1 1920 31.1C1918.8 31.6 1917.2 32.3 1915.3 33.1 1913.4 33.9 1911.3 34.7 1909.2 35.6 1907.1 36.5 1905.1 37.2 1903.4 38 1901.6 38.7 1900.3 39.3 1899.3 39.6 1896.4 37.6 1893.2 36 1889.8 34.8 1886.3 33.7 1882.1 33.1 1877 33.1 1870 33.1 1863.9 34.1 1858.7 36 1853.5 37.9 1849.5 40.8 1846.7 44.4 1843.8 48.1 1842.4 52.4 1842.4 57.5 1842.4 61.9 1843.7 66.1 1846.3 70 1848.9 73.9 1852.5 77 1857.2 79.3 1852.4 80.3 1848.9 81.9 1846.5 84 1844.1 86.1 1842.9 88.4 1842.9 90.9 1842.9 93.1 1843.4 94.8 1844.5 96.1 1845.5 97.4 1846.7 98.5 1848.1 99.2 1849.4 100 1850.5 100.6 1851.4 101.1 1851 101.4 1849.9 101.9 1848.4 102.6 1846.8 103.3 1845.2 104.3 1843.3 105.6 1841.5 106.9 1839.9 108.4 1838.6 110.4 1837.3 112.3 1836.6 114.7 1836.6 117.4 1836.6 123.7 1840.1 128.6 1847 132.1 1853.9 135.6 1863.7 137.4 1876.3 137.4 1889.3 137.6 1899.1 135.3 1905.6 130.8M1774.4 111.9 1774.4 60.7C1774.4 57.5 1775.3 54.8 1777 52.7 1778.8 50.6 1781.1 49 1783.9 47.9 1786.8 46.9 1789.8 46.3 1792.9 46.3 1797.6 46.3 1801.4 47.7 1804.4 50.4 1807.4 53.1 1808.9 57.2 1808.9 62.8L1808.9 111.9 1825 111.9 1825 61.1C1825 54.6 1823.7 49.4 1821.3 45.3 1818.8 41.2 1815.5 38.2 1811.4 36.3 1807.3 34.4 1802.8 33.4 1797.9 33.4 1793.8 33.4 1790.2 34 1787.1 35.1 1784 36.3 1781.3 37.8 1779.2 39.6 1777.1 41.5 1775.4 43.4 1774.1 45.5L1774.1 34.3 1758.4 34.3 1758.4 111.9 1774.4 111.9ZM1721.6 19.3 1737.7 19.3 1737.7 3.5 1721.6 3.5 1721.6 19.3ZM1722 111.9 1737.5 111.9 1737.5 34.3 1722 34.3 1722 111.9ZM1652.3 111.9 1652.3 60.7C1652.3 57.5 1653.2 54.8 1654.9 52.7 1656.6 50.6 1659 49 1661.8 47.9 1664.6 46.9 1667.7 46.3 1670.8 46.3 1675.5 46.3 1679.3 47.7 1682.3 50.4 1685.3 53.1 1686.8 57.2 1686.8 62.8L1686.8 111.9 1702.9 111.9 1702.9 61.1C1702.9 54.6 1701.6 49.4 1699.1 45.3 1696.6 41.2 1693.3 38.2 1689.2 36.3 1685.1 34.4 1680.6 33.4 1675.7 33.4 1671.6 33.4 1668 34 1664.9 35.1 1661.8 36.3 1659.1 37.8 1657 39.6 1654.9 41.5 1653.2 43.4 1651.9 45.5L1651.9 34.3 1636.2 34.3 1636.2 111.9 1652.3 111.9ZM1596.3 111.9 1596.3 65.3C1596.3 62.3 1596.8 59.6 1597.9 57.3 1599 55.1 1600.5 53.2 1602.5 51.8 1604.5 50.4 1606.9 49.4 1609.7 48.8 1612.5 48.2 1615.6 48 1619 48.3 1619.8 48.3 1620.6 48.4 1621.7 48.5 1622.7 48.6 1623.6 48.8 1624.2 49.1L1624.2 33.7C1623.6 33.4 1622.9 33.2 1622 33.1 1621 33 1620 32.9 1619 32.9 1615.5 32.9 1612.3 33.6 1609.2 34.9 1606.1 36.2 1603.4 38.2 1601.1 40.8 1598.8 43.4 1597 46.6 1595.7 50.4L1595.7 34.3 1580.3 34.3 1580.3 111.9 1596.3 111.9ZM1514.1 98.7C1511.2 96.4 1509.7 93.1 1509.7 89 1509.7 85.4 1510.7 82.4 1512.7 80.2 1514.7 78 1517.5 76.4 1521.3 75.3 1525 74.3 1529.6 73.7 1534.9 73.6L1545.4 73.4 1545.4 86.2C1545.3 88.2 1544.7 90.2 1543.6 92.1 1542.4 94 1540.9 95.7 1538.9 97.2 1537 98.7 1534.8 99.9 1532.4 100.8 1530 101.7 1527.6 102.1 1525.1 102.1 1520.6 102.2 1517 101.1 1514.1 98.7M1534.9 110C1539.3 107.7 1543 103.6 1545.9 97.7L1547.2 112 1560.8 112 1560.8 57.7C1560.8 52.4 1559.7 47.9 1557.5 44.2 1555.3 40.5 1551.9 37.7 1547.3 35.8 1542.7 33.9 1536.9 32.9 1529.9 32.9 1523.5 32.9 1518 33.8 1513.3 35.6 1508.6 37.4 1504.9 40.1 1502.2 43.6 1499.5 47.1 1498 51.5 1497.7 56.6L1511.7 56.6C1512.7 52.2 1514.8 49.1 1518 47.2 1521.2 45.3 1524.9 44.4 1529.1 44.4 1534.6 44.4 1538.7 45.6 1541.3 48.1 1544 50.7 1545.3 54.2 1545.3 58.6L1545.3 64.2 1532.5 64.6C1519.1 64.9 1509.4 67.1 1503.3 71.4 1497.2 75.7 1494.1 82.1 1494.1 90.7 1494.1 95.5 1495.2 99.6 1497.4 103 1499.6 106.4 1502.6 109 1506.5 110.8 1510.4 112.6 1514.8 113.5 1519.8 113.5 1525.5 113.4 1530.5 112.3 1534.9 110M1431.7 56.1C1433.2 52.7 1435.4 50 1438.3 47.8 1441.2 45.7 1444.9 44.6 1449.4 44.6 1453.7 44.6 1457.4 45.6 1460.2 47.5 1463.1 49.4 1465.2 52 1466.6 55.4 1468 58.7 1468.7 62.4 1468.7 66.5L1429.4 66.5C1429.5 62.9 1430.3 59.5 1431.7 56.1M1484.1 76.9 1484.1 71.6C1484.1 63.7 1482.8 56.9 1480.1 51.2 1477.4 45.4 1473.6 40.9 1468.4 37.7 1463.3 34.5 1457 32.9 1449.5 32.9 1441.9 32.9 1435.4 34.7 1430 38.2 1424.6 41.7 1420.5 46.5 1417.6 52.7 1414.8 58.9 1413.3 66 1413.3 74 1413.3 82.2 1414.9 89.2 1418 95.1 1421.1 101 1425.5 105.5 1431.1 108.7 1436.7 111.9 1443.2 113.5 1450.5 113.5 1455.7 113.5 1460.6 112.6 1465.3 110.7 1470 108.8 1474 106 1477.3 102.3 1480.6 98.6 1482.7 94.1 1483.6 88.8L1468.7 88.8C1467.7 93 1465.4 96.1 1462.1 98.2 1458.7 100.3 1454.7 101.4 1450.1 101.4 1445.5 101.4 1441.6 100.3 1438.5 98.2 1435.4 96.1 1433.1 93.2 1431.6 89.5 1430.1 85.8 1429.3 81.7 1429.3 77L1484.1 77ZM1400.5 112.6C1401.8 112.3 1403.1 112 1404.4 111.6L1404.4 101.4 1400.3 101.3C1397.3 101 1395.2 100 1393.7 98.1 1392.3 96.2 1391.6 93.4 1391.6 89.8L1391.6 0.4 1375.8 0.4 1375.8 91.4C1375.8 94.1 1376 96.8 1376.5 99.4 1377 102 1377.9 104.3 1379.4 106.3 1380.9 108.3 1383 109.9 1385.7 111.1 1388.5 112.3 1392.2 112.9 1396.8 112.9 1398 113 1399.2 112.8 1400.5 112.6M1326.9 112.6C1328.2 112.3 1329.5 112 1330.8 111.6L1330.8 101.4 1326.8 101.3C1323.8 101 1321.7 100 1320.2 98.1 1318.8 96.2 1318.1 93.4 1318.1 89.8L1318.1 0.4 1302.3 0.4 1302.3 91.4C1302.3 94.1 1302.5 96.8 1303 99.4 1303.5 102 1304.4 104.3 1305.9 106.3 1307.3 108.3 1309.5 109.9 1312.2 111.1 1315 112.3 1318.7 112.9 1323.3 112.9 1324.4 113 1325.6 112.8 1326.9 112.6M1236 98.7C1233.1 96.4 1231.6 93.1 1231.6 89 1231.6 85.4 1232.6 82.4 1234.6 80.2 1236.6 78 1239.4 76.4 1243.2 75.3 1246.9 74.3 1251.5 73.7 1256.8 73.6L1267.3 73.4 1267.3 86.2C1267.3 88.2 1266.6 90.2 1265.5 92.1 1264.3 94 1262.8 95.7 1260.8 97.2 1258.9 98.7 1256.7 99.9 1254.3 100.8 1251.9 101.7 1249.5 102.1 1247 102.1 1242.6 102.2 1238.9 101.1 1236 98.7M1256.9 110C1261.3 107.7 1265 103.6 1267.9 97.7L1269.2 112 1282.8 112 1282.8 57.7C1282.8 52.4 1281.7 47.9 1279.5 44.2 1277.3 40.5 1273.9 37.7 1269.3 35.8 1264.7 33.9 1258.9 32.9 1251.9 32.9 1245.5 32.9 1240 33.8 1235.3 35.6 1230.6 37.4 1226.9 40.1 1224.2 43.6 1221.5 47.1 1220 51.5 1219.7 56.6L1233.7 56.6C1234.7 52.2 1236.8 49.1 1240 47.2 1243.2 45.3 1246.9 44.4 1251.1 44.4 1256.6 44.4 1260.7 45.6 1263.3 48.1 1265.9 50.7 1267.3 54.2 1267.3 58.6L1267.3 64.2 1254.5 64.6C1241.1 64.9 1231.4 67.1 1225.3 71.4 1219.2 75.7 1216.1 82.1 1216.1 90.7 1216.1 95.5 1217.2 99.6 1219.4 103 1221.6 106.4 1224.6 109 1228.5 110.8 1232.4 112.6 1236.8 113.5 1241.8 113.5 1247.5 113.4 1252.5 112.3 1256.9 110M1153.7 56.1C1155.2 52.7 1157.4 50 1160.3 47.8 1163.3 45.7 1167 44.6 1171.4 44.6 1175.8 44.6 1179.4 45.6 1182.2 47.5 1185.1 49.4 1187.2 52 1188.6 55.4 1190 58.7 1190.7 62.4 1190.7 66.5L1151.4 66.5C1151.5 62.9 1152.2 59.5 1153.7 56.1M1206.1 76.9 1206.1 71.6C1206.1 63.7 1204.8 56.9 1202.1 51.2 1199.4 45.4 1195.6 40.9 1190.4 37.7 1185.3 34.5 1179 32.9 1171.5 32.9 1163.9 32.9 1157.4 34.7 1152 38.2 1146.6 41.7 1142.5 46.5 1139.6 52.7 1136.7 58.9 1135.3 66 1135.3 74 1135.3 82.2 1136.9 89.2 1140 95.1 1143.1 101 1147.5 105.5 1153.1 108.7 1158.7 111.9 1165.2 113.5 1172.5 113.5 1177.7 113.5 1182.6 112.6 1187.3 110.7 1192 108.8 1196 106 1199.3 102.3 1202.6 98.6 1204.7 94.1 1205.6 88.8L1190.7 88.8C1189.6 93 1187.4 96.1 1184.1 98.2 1180.7 100.3 1176.7 101.4 1172.1 101.4 1167.5 101.4 1163.6 100.3 1160.5 98.2 1157.4 96.1 1155.1 93.2 1153.6 89.5 1152.1 85.8 1151.3 81.7 1151.3 77L1206.1 77ZM1061.5 53.6 1061.5 16.3 1086.9 16.3C1093.4 16.3 1098.5 17.9 1102.2 20.9 1106 24 1107.9 28.6 1107.9 34.6 1107.9 40.7 1105.8 45.4 1101.7 48.7 1097.5 52 1091.7 53.6 1084.1 53.6L1061.5 53.6ZM1103.8 63.8C1107.3 62.4 1110.5 60.5 1113.7 58 1116.8 55.6 1119.4 52.4 1121.4 48.5 1123.4 44.6 1124.4 39.7 1124.4 33.9 1124.4 27.7 1123.1 22.3 1120.5 17.8 1117.9 13.3 1113.9 9.7 1108.6 7.3 1103.3 4.8 1096.6 3.6 1088.6 3.6L1045.5 3.6 1045.5 112.1 1061.6 112.1 1061.6 66.5 1088.8 66.5 1108 111.9 1124.9 111.9 1103.8 63.8Z"/>
       </svg></div>
-          <div class="card-title"><div class="p" id="cardProcess"></div></div>
-        </div>
-        <div class="stmt-wrap">
-          <p class="stmt" id="statement"></p>
-        </div>
+        <p class="stmt" id="statement"></p>
       </div>
     </div>
-    <div class="sharpen" id="sharpen" hidden></div>
+    <div class="sharpen off" id="sharpen"></div>
+    </div>
     <div class="actions">
       <div class="menu-wrap">
         <button class="btn" id="btn-menu" aria-haspopup="true" aria-expanded="false">
@@ -385,92 +575,64 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
 
 <script>
 (function(){
-const NAV_LABELS = ["Next →","Next →","Next →","Next →",null];
+const LAST = 4;
 let step = 0;
 let uid = 0;
 const newId = () => "n" + (++uid) + "_" + Math.random().toString(36).slice(2,7);
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const arr = (a) => Array.isArray(a) ? a : [];
 
-/* ---------------- mode: all wording comes from modes.js ---------------- */
+/* ---------------- mode: all wording that differs by mode comes from modes.js ---------------- */
 const R = window.REWIRE;
 const MODE = R.mode;
 const M = R.MODES[MODE];
 const params = new URLSearchParams(location.search);
 const COHORT = (params.get("cohort") || "").trim().slice(0, 64);
 
-document.querySelectorAll("[data-m]").forEach((el)=>{ el.textContent = M[el.dataset.m]; });
-document.querySelectorAll("[data-m-html]").forEach((el)=>{ el.innerHTML = M[el.dataset.mHtml]; });
-document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.dataset.mPh]; });
-// optional per-mode extras (see modes.js); without them the page reads as before
-if (M.hint2) document.getElementById("hint2").innerHTML = M.hint2;
-// a ? at the end of each step's instructions opens the why and an example right below them;
-// a mode without M.why shows none
+document.querySelectorAll("[data-m]").forEach((el)=>{ el.textContent = M[el.dataset.m] || ""; });
+document.querySelectorAll("[data-m-html]").forEach((el)=>{ el.innerHTML = M[el.dataset.mHtml] || ""; });
+document.querySelectorAll("[data-m-ph]").forEach((el)=>{ el.placeholder = M[el.dataset.mPh] || ""; });
+// a ? at the end of each step's instructions (step 4: its title) opens the help right below them:
+// the why from modes.js, the page's own help for the step (.why-extra), then an example;
+// step 1 opens with how to pick the process (pick in modes.js), where the mode has it
 document.querySelectorAll(".why-body[data-why]").forEach((body)=>{
   const i = +body.dataset.why, t = M.why && M.why[i], ex = M.example && M.example[i];
-  if (!t){ body.remove(); return; }
+  if (!t && !ex && !body.children.length){ body.remove(); return; }
   body.id = "why" + i;
-  body.innerHTML = "<p>" + t + "</p>" + (ex ? "<p><strong>Example.</strong> " + ex + "</p>" : "");
+  if (t){ const p = document.createElement("p"); p.innerHTML = t; body.prepend(p); }
+  if (i === 0 && M.pick){ const d = document.createElement("div"); d.className = "why-pick"; d.innerHTML = M.pick; body.prepend(d); }
+  if (ex){ const p = document.createElement("p"); p.innerHTML = "<strong>Example.</strong> " + ex; body.append(p); }
   const q = document.createElement("button");
   q.type = "button"; q.className = "why-q"; q.textContent = "?";
-  q.title = ex ? "Why this step, with an example" : "Why this step";
-  q.setAttribute("aria-label", q.title);
+  q.title = "Help for this step"; q.setAttribute("aria-label", q.title);
   q.setAttribute("aria-controls", body.id); q.setAttribute("aria-expanded", "false");
   q.addEventListener("click", ()=>{ body.hidden = !body.hidden; q.setAttribute("aria-expanded", String(!body.hidden)); });
-  body.previousElementSibling.append(" ", q);   // the step's instructions
+  body.previousElementSibling.append(" ", q);
 });
-// one-time tips: once used or closed, they stay away on this device
-const tipsDone = new Set();
-function tipSeen(k){ if (tipsDone.has(k)) return true; try { return localStorage.getItem("rewire:tip:" + k) === "1"; } catch(e){ return false; } }
-function markTip(k){ tipsDone.add(k); try { localStorage.setItem("rewire:tip:" + k, "1"); } catch(e){} }
-function makeTip(html, cls, onClose){
-  const t = document.createElement("div"); t.className = "tip " + cls;
-  const s = document.createElement("span"); s.innerHTML = html;
-  const b = document.createElement("button"); b.type = "button"; b.textContent = "Got it";
-  b.addEventListener("click",(e)=>{ e.stopPropagation(); onClose(); });
-  t.append(s, b); return t;
-}
 
-// Build the step 5 line from the template: literal text becomes editable text,
-// {subject}/{not}/{but} become the blanks. Spaces at the edge of a literal stay
-// outside its span, so the line wraps and reads exactly as the template.
-(function buildStatement(){
-  const p = document.getElementById("statement");
-  const field = { not:"rewire_not", but:"rewire_but" };
-  R.lineParts(M.line).forEach((part)=>{
-    if (part.slot){
-      const b = document.createElement("span");
-      b.className = "blank"; b.contentEditable = "true"; b.spellcheck = true;
-      b.dataset.ph = M.blanks[part.slot] || "";
-      if (part.slot === "subject"){ b.id = "stmtProc"; b.dataset.auto = "1"; }
-      else b.dataset.field = field[part.slot];
-      p.appendChild(b);
-      return;
-    }
-    const t = part.text; let core = t.trim();
-    if (/^\s/.test(t)) p.appendChild(document.createTextNode(" "));
-    const prev = p.lastChild, pm = core.match(/^[,.;:!?]+/);
-    if (pm && prev && prev.nodeType === 1 && prev.classList.contains("blank")){
-      // punctuation right after a blank: keep the two together
-      const g = document.createElement("span"); g.className = "glue";
-      p.replaceChild(g, prev); g.appendChild(prev);
-      const pu = document.createElement("span");
-      pu.contentEditable = "true"; pu.spellcheck = true; pu.textContent = pm[0];
-      g.appendChild(pu);
-      const rest = core.slice(pm[0].length);
-      core = rest.trim();
-      if (core && /^\s/.test(rest)) p.appendChild(document.createTextNode(" "));
-    }
-    if (core){
-      const sp = document.createElement("span");
-      sp.contentEditable = "true"; sp.spellcheck = true; sp.textContent = core;
-      p.appendChild(sp);
-    }
-    if (/\s$/.test(t) && t.trim()) p.appendChild(document.createTextNode(" "));
-  });
-})();
-const HAS_SUBJECT = !!document.getElementById("stmtProc");
+const TICKS = [["human","Human"],["assist","AI assists"],["ai","AI does"]];
+const STATUSES = TICKS.map((t)=>t[0]);
+const MENU = {
+  green: ["Capacity","Knowledge","Information","Language","Availability"],
+  orange: ["Accountability","Trust","Presence","The law","New cases","Priorities","Checking"]
+};
+const MAX_TASKS = 12;
+const MIN_PLACES = 5;   // a board shows five places at first, then one more as each task comes in
+const CW = 150, CH = 124, GAP = 12;   // card width, card height and the gap between places (as in the CSS)
+const FIELD = { not:"rewire_not", but:"rewire_but" };
 
-const S = { mode:MODE, processName:"", tasks:[], constraints:[], rebundle:[], linking:null, mergeMode:false, mergeSel:[],
-  rewire_not:"", rewire_but:"", change:"", know:"", notyet:"" };
+/* ---------------- the work ----------------
+   tasks       the Today row, in order: {id, label, who, status, dropped}
+   constraints the hexagons: {id, label, kind: green|orange, taskId}. taskId is a task, or a card in
+               the Rewired row; null means the hexagon is on no task yet.
+   rewired     the Rewired row: {id, src, label, who, status, slot, isNew}. src is the task it came from;
+               a new card (light blue) has none. slot is its place, from the left.
+   links       between two cards side by side on the Rewired row: {a, b, t: merge|chain}               */
+const S = { v:2, mode:MODE, processName:"", impact:"", vfrom:"", vto:"", vby:"", willNot:"",
+  tasks:[], constraints:[], rewired:[], links:[], rewire_not:"", rewire_but:"" };
+// the line names the process (process mode): {subject} follows step 1 until someone types in it
+const HAS_SUBJECT = /\{subject\}/.test(M.line);
 if (HAS_SUBJECT) S.subject = "";
 if (COHORT) S.cohort = COHORT;
 
@@ -492,18 +654,51 @@ if (!briefId){
 }
 window.__briefId = briefId;
 let savedStep = 0;
-if (saved){
-  ["processName","subject","cohort","rewire_not","rewire_but","change","know","notyet"].forEach((k)=>{ if (typeof saved[k]==="string") S[k] = saved[k]; });
-  ["tasks","constraints","rebundle"].forEach((k)=>{ if (Array.isArray(saved[k])) S[k] = saved[k]; });
-  if (Array.isArray(saved.rebFrom)) S.rebFrom = saved.rebFrom;
-  if (COHORT) S.cohort = COHORT;
-  if (!HAS_SUBJECT) delete S.subject;
-  savedStep = Math.min(4, Math.max(0, +saved.step || 0));
+if (saved && typeof saved === "object"){
+  try { restore(saved); } catch(e){ console.warn("could not restore the saved work", e); }
+  savedStep = Math.min(LAST, Math.max(0, +saved.step || 0));
 }
-// ?name= fills step 1 when there is nothing there yet; it stays editable
-if (!S.processName && params.get("name")) S.processName = params.get("name").trim().slice(0, 120);
-let dragId = null;
-let linkDragId = null;
+if (COHORT) S.cohort = COHORT;
+// ?name= fills the first line of the Value card when there is nothing there yet; it stays editable
+if (!S.processName && params.get("name")) S.processName = params.get("name").trim().slice(0, 140);
+
+function restore(d){
+  const str = (v) => typeof v === "string" ? v : "";
+  ["processName","impact","vfrom","vto","vby","willNot","rewire_not","rewire_but"].forEach((k)=>{ S[k] = str(d[k]); });
+  if (HAS_SUBJECT) S.subject = str(d.subject);
+  const st = (v) => STATUSES.includes(v) ? v : "";
+  S.tasks = arr(d.tasks).filter((t)=> t && t.id).slice(0, 40).map((t)=>({ id:String(t.id), label:str(t.label), who:str(t.who), status:st(t.status), dropped:!!t.dropped }));
+  const taskIds = new Set(S.tasks.map((t)=>t.id));
+  if (d.v === 2){
+    S.rewired = arr(d.rewired).filter((r)=> r && r.id).slice(0, 40).map((r)=>({ id:String(r.id), src: taskIds.has(r.src) ? r.src : null, label:str(r.label), who:str(r.who),
+      status:st(r.status), slot:Math.max(0, Math.min(39, Math.round(+r.slot) || 0)), isNew:!!r.isNew }));
+    S.links = arr(d.links).filter((l)=> l && l.a && l.b && (l.t === "merge" || l.t === "chain")).map((l)=>({ a:String(l.a), b:String(l.b), t:l.t }));
+    S.constraints = arr(d.constraints).filter((c)=> c && c.id).slice(0, 60).map((c)=>({ id:String(c.id), label:str(c.label), kind:R.hexKind(c.kind) || "orange", taskId: c.taskId ? String(c.taskId) : null }));
+  } else {
+    // saved by the earlier page: constraints were eroded, endures or emerges, linked by taskIds;
+    // the rebundled row had no sources, so a card finds its task by its words
+    S.constraints = arr(d.constraints).filter((c)=> c).map((c)=>({ id:String(c.id || newId()), label:str(c.label), kind:R.hexKind(c.kind) || "green",
+      taskId: arr(c.taskIds).find((id)=> taskIds.has(id)) || null }));
+    const used = new Set();
+    S.rewired = arr(d.rebundle).filter((r)=> r).slice(0, 40).map((r, i)=>{
+      const words = str(r.label).trim().toLowerCase();
+      const t = S.tasks.find((x)=> !used.has(x.id) && x.label.trim().toLowerCase() === words);
+      if (t) used.add(t.id);
+      return { id:String(r.id || newId()), src: t ? t.id : null, label:str(r.label), who: t ? t.who : "", status:st(r.status), slot:i, isNew:false };
+    });
+    S.links = [];
+  }
+  // one hexagon per task: any other waits, on no task, until it is placed again
+  const owners = new Set([...S.tasks.map((t)=>t.id), ...S.rewired.map((r)=>r.id)]), seen = new Set();
+  S.constraints.forEach((c)=>{
+    if (c.taskId && !owners.has(c.taskId)) c.taskId = null;
+    if (c.taskId){ if (seen.has(c.taskId)) c.taskId = null; else seen.add(c.taskId); }
+  });
+  // two cards never share a place
+  const taken = new Set();
+  S.rewired.sort((a,b)=> a.slot - b.slot).forEach((r)=>{ while (taken.has(r.slot)) r.slot++; taken.add(r.slot); });
+}
+uid = 1000 + S.tasks.length + S.constraints.length + S.rewired.length;
 
 if (COHORT) document.getElementById("facLink").href = "facilitator.html?cohort=" + encodeURIComponent(COHORT);
 document.getElementById("startOver").addEventListener("click", (e)=>{
@@ -511,373 +706,813 @@ document.getElementById("startOver").addEventListener("click", (e)=>{
   if (!confirm("Start over? This clears your work on this device.")) return;
   clearTimeout(saveTimer); ls.del(LS_ID); ls.del(LS_STATE); location.reload();
 });
-
 const toast = document.getElementById("toast");
-function showToast(msg){ toast.textContent=msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t=setTimeout(()=>toast.classList.remove("show"),3000); }
+function showToast(msg){ toast.textContent = msg; toast.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(()=>toast.classList.remove("show"), 3200); }
+
+/* ---------------- helpers ---------------- */
+const taskById = (id) => S.tasks.find((t)=> t.id === id);
+const rwById = (id) => S.rewired.find((r)=> r.id === id);
+const rwOfTask = (tid) => S.rewired.find((r)=> r.src === tid);
+const rwAt = (slot) => S.rewired.find((r)=> r.slot === slot);
+const numOf = (tid) => S.tasks.findIndex((t)=> t.id === tid) + 1;
+// what sits in the hexagon place above a task (step 3 shows every hexagon of the task; step 4 only those that stay)
+function hexToday(t){
+  if (step !== 3) return S.constraints.find((c)=> c.taskId === t.id);
+  const moved = !!rwOfTask(t.id);
+  return S.constraints.find((c)=> c.taskId === t.id && (c.kind === "green" || !moved));
+}
+// what sits in the place below a card on the Rewired row: its own hexagon, or the orange one that moved down with it
+function hexRewired(r){
+  return S.constraints.find((c)=> c.taskId === r.id) || (r.src ? S.constraints.find((c)=> c.taskId === r.src && c.kind === "orange") : null);
+}
+function freeSlotNear(i){
+  const used = new Set(S.rewired.map((r)=> r.slot));
+  if (!used.has(i)) return i;
+  for (let d = 1; d < 40; d++){ if (!used.has(i + d)) return i + d; if (i - d >= 0 && !used.has(i - d)) return i - d; }
+  return i;
+}
+function rwCols(){
+  const maxSlot = S.rewired.reduce((m, r)=> Math.max(m, r.slot), -1);
+  let n = Math.max(MIN_PLACES, S.tasks.length, maxSlot + 1);
+  const used = new Set(S.rewired.map((r)=> r.slot));
+  let free = false; for (let i = 0; i < n; i++) if (!used.has(i)) { free = true; break; }
+  if (!free) n++;   // always one empty place for a new card
+  return n;
+}
+// keep only links between two cards side by side; a chain needs AI to do both tasks
+function tidyLinks(){
+  const seen = new Set();
+  S.links = S.links.filter((l)=>{
+    const a = rwById(l.a), b = rwById(l.b);
+    if (!a || !b || b.slot !== a.slot + 1) return false;
+    if (l.t === "chain" && !(a.status === "ai" && b.status === "ai")) return false;
+    const k = l.a + ">" + l.b; if (seen.has(k)) return false; seen.add(k); return true;
+  });
+}
+const linkAfter = (r) => S.links.find((l)=> l.a === r.id);
 
 /* ---------------- navigation ---------------- */
 function showStep(i){
   step = i;
-  document.querySelectorAll(".screen").forEach((s,idx)=>{ s.hidden = idx!==i; });
+  closePop();
+  document.querySelectorAll(".screen").forEach((s, idx)=>{ s.hidden = idx !== i; });
+  // every ? starts closed: its help opens only when someone clicks it
+  document.querySelectorAll(".why-body[id]").forEach((b)=>{ b.hidden = true; });
+  document.querySelectorAll(".why-q, .tip-q").forEach((q)=> q.setAttribute("aria-expanded", "false"));
   document.querySelectorAll(".step-btn").forEach((b)=>{
     const n = +b.dataset.s;
-    b.classList.toggle("on", n===i);
-    b.classList.toggle("done", n<i);
+    b.classList.toggle("on", n === i);
+    b.classList.toggle("done", n < i);
   });
-  document.getElementById("navBack").disabled = i===0;
-  const nextBtn = document.getElementById("navNext");
-  nextBtn.style.visibility = i===4 ? "hidden" : "visible";
-  if (i===3){ if (syncRebundle()) scheduleSave(); renderRebundle(); }
-  if (i===4) renderOutcome();
-  if (typeof saveLocal === "function" && S) saveLocal();
-  window.scrollTo({top:0, behavior:"instant"});
+  document.getElementById("navBack").style.visibility = i === 0 ? "hidden" : "visible";
+  document.getElementById("navNext").style.visibility = i === LAST ? "hidden" : "visible";
+  render();
+  saveLocal();
+  window.scrollTo({ top:0, behavior:"instant" });
+  if (i === 0) autoGrowAll();
 }
 document.querySelectorAll(".step-btn").forEach((b)=> b.addEventListener("click", ()=> showStep(+b.dataset.s)));
-document.getElementById("navBack").addEventListener("click", ()=> showStep(Math.max(0, step-1)));
-document.getElementById("navNext").addEventListener("click", ()=> showStep(Math.min(4, step+1)));
+document.getElementById("navBack").addEventListener("click", ()=> showStep(Math.max(0, step - 1)));
+document.getElementById("navNext").addEventListener("click", ()=> showStep(Math.min(LAST, step + 1)));
 
-/* ---------------- process name ---------------- */
-const nameInput = document.getElementById("processName");
-nameInput.addEventListener("input", ()=>{ S.processName = nameInput.value; syncSubject(); scheduleSave(); });
-
-/* ---------------- generic: split add-bar text into items ---------------- */
-function splitItems(text){
-  return text.split(/[;,]/).map((t)=>t.trim()).filter(Boolean);
+function render(){
+  if (step === 1) renderBoard1();
+  else if (step === 2) renderBoard2();
+  else if (step === 3) renderBoard3();
+  else if (step === 4) renderFinal();
+  requestAnimationFrame(updateMore);
+}
+function changed(){
+  const f = focusKey();
+  tidyLinks(); render(); scheduleSave();
+  if (f) restoreFocus(f);
+}
+// a change that happens while the mouse button is down (a field losing focus, a pop-up closing) redraws
+// the board only once the button is up: redrawing it under the pointer would swallow the click
+let ptrDown = false, redrawWaiting = false;
+window.addEventListener("pointerdown", ()=>{ ptrDown = true; }, true);
+function ptrUp(){ ptrDown = false; if (redrawWaiting){ redrawWaiting = false; setTimeout(changed, 0); } }
+window.addEventListener("pointerup", ptrUp, true);
+window.addEventListener("pointercancel", ptrUp, true);
+function changedSoon(){ if (ptrDown) redrawWaiting = true; else changed(); }
+// a change rebuilds the board; put the keyboard focus back on the same control of the same card
+function focusKey(){
+  const a = document.activeElement;
+  const card = a && a.closest ? a.closest(".card") : null;
+  if (!card) return null;
+  const sel = a.dataset.tick ? '[data-tick="' + a.dataset.tick + '"]' : a.dataset.act ? '[data-act="' + a.dataset.act + '"]' : a.dataset.who ? "[data-who]" : a === card ? "" : null;
+  return sel === null ? null : { id:card.dataset.id, row:card.dataset.row, sel };
+}
+function restoreFocus(f){
+  const card = document.querySelector('.card[data-id="' + CSS.escape(f.id) + '"][data-row="' + f.row + '"]');
+  const el = card && (f.sel ? card.querySelector(f.sel) : card);
+  if (!el || el.tabIndex < 0) return;
+  if (el.closest(".c-tools")) card.classList.add("kb");   // keep the moves open while focus is on one of them
+  el.focus({ preventScroll:true });
 }
 
-/* ================= TASKS (screen 1) ================= */
-const taskLane = document.getElementById("taskLane");
-const taskLane2 = document.getElementById("taskLane2");
-
-function addTasks(text){
-  const items = splitItems(text);
-  items.forEach((label)=> S.tasks.push({ id:newId(), label, status:"human" }));
-  renderTasks(); scheduleSave();
-}
-document.getElementById("taskAdd").addEventListener("click", ()=>{
-  const inp = document.getElementById("taskInput");
-  if (inp.value.trim()){ addTasks(inp.value); inp.value=""; }
+/* ================= 1 · THE VALUE CARD ================= */
+function autoGrow(ta){ ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+function autoGrowAll(){ document.querySelectorAll(".vc-f textarea").forEach(autoGrow); }
+document.querySelectorAll("#vcFront [data-k]").forEach((el)=>{
+  el.value = S[el.dataset.k] || "";
+  el.addEventListener("input", ()=>{ S[el.dataset.k] = el.value; if (el.dataset.k === "processName") syncSubject(); if (el.tagName === "TEXTAREA") autoGrow(el); scheduleSave(); });
+  if (el.tagName === "TEXTAREA") el.addEventListener("keydown", (e)=>{ if (e.key === "Enter") e.preventDefault(); });
 });
-document.getElementById("taskInput").addEventListener("keydown", (e)=>{
-  if (e.key==="Enter"){ e.preventDefault(); document.getElementById("taskAdd").click(); }
-});
+window.addEventListener("resize", ()=>{ if (step === 0) autoGrowAll(); if (step === 3) requestAnimationFrame(drawArrows); updateMore(); });
 
-function cycleStatus(t){
-  t.status = t.status==="human" ? "assist" : t.status==="assist" ? "ai" : "human";
-}
-
-function makeChip(item, opts){
+/* ================= CARDS AND HEXAGONS ================= */
+// o: {id, row: today|rw, label, who, was, status, num, isNew, ghost, dropped, edit, drag, tools:[[act, text]]}
+function cardEl(o){
   const el = document.createElement("div");
-  el.className = "chip"; el.dataset.id = item.id; el.dataset.status = item.status;
-  const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent = item.label;
-  el.appendChild(lbl);
-  if (!opts.readonly){
-    const del = document.createElement("button"); del.className="del"; del.textContent="×"; del.title="Delete";
-    del.addEventListener("click",(e)=>{ e.stopPropagation(); opts.onDelete(item.id); });
-    el.appendChild(del);
+  el.className = "card" + (o.isNew ? " new" : "") + (o.ghost ? " ghost" : "") + (o.dropped ? " dropped" : "") + (!o.ghost && !o.dropped && o.status ? " st-" + o.status : "");
+  el.dataset.id = o.id; el.dataset.row = o.row;
+  if (o.drag) el.dataset.drag = o.drag;
+  if (!o.ghost){
+    el.tabIndex = 0; el.setAttribute("role", "group");
+    el.setAttribute("aria-label", (o.isNew ? "New task" : "Task" + (o.num ? " " + o.num : "")) + (o.row === "rw" ? " in the Rewired row" : "") + ": " + (o.label || "no words yet"));
   }
-  // a toolbar under the task while the pointer is on it (inside the task on touch screens):
-  // the move arrows and who does it
-  if (opts.arrows || opts.statusButtons){
-    const tools = document.createElement("span"); tools.className = "tools";
-    const mv = (txt, title, dir)=>{
-      const b = document.createElement("button"); b.type = "button"; b.className = "mv"; b.textContent = txt; b.title = title;
-      b.addEventListener("click",(e)=>{ e.stopPropagation(); opts.onMove(item.id, dir); }); return b;
-    };
-    if (opts.arrows) tools.appendChild(mv("◀", "Move earlier", -1));
-    if (opts.statusButtons){
-      const seg = document.createElement("span"); seg.className = "seg";
-      [["human","Human"],["assist","AI assists"],["ai","AI does"]].forEach(([k,txt])=>{
-        const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
-        b.classList.toggle("on", item.status===k); b.setAttribute("aria-pressed", String(item.status===k));
-        b.addEventListener("click",(e)=>{ e.stopPropagation(); if (item.status===k) return; item.status = k; opts.onStatus(); });
-        seg.appendChild(b);
-      });
-      tools.appendChild(seg);
-    }
-    if (opts.arrows) tools.appendChild(mv("▶", "Move later", 1));
-    el.classList.add("has-tools"); el.appendChild(tools);
+  const head = document.createElement("div"); head.className = "c-head";
+  const type = document.createElement("span"); type.className = "c-type"; type.textContent = o.isNew ? "New task · because of AI" : "Task";
+  head.append(type);
+  if (o.dropped){ const tg = document.createElement("span"); tg.className = "c-tag"; tg.textContent = "Dropped"; head.append(tg); }
+  else if (o.num){ const n = document.createElement("span"); n.className = "c-num"; n.textContent = o.num; head.append(n); }
+  const lab = document.createElement("div"); lab.className = "c-label"; lab.textContent = o.label; lab.title = o.label;
+  lab.dataset.ph = o.isNew ? "What new work?" : "";
+  el.append(head, lab);
+  if (!o.ghost){
+    const who = document.createElement("div"); who.className = "c-who";
+    const k = document.createElement("span"); k.className = "k"; k.textContent = "Who"; who.append(k);
+    if (o.was){ const s = document.createElement("s"); s.className = "was"; s.textContent = o.was; s.title = "Was: " + o.was; who.append(s); }
+    if (o.edit){
+      const inp = document.createElement("input"); inp.className = "w"; inp.value = o.who || ""; inp.placeholder = "a role or a name";
+      inp.maxLength = 40; inp.title = o.who || ""; inp.dataset.who = "1"; inp.setAttribute("aria-label", "Who does it"); who.append(inp);
+    } else { const s = document.createElement("span"); s.className = "w-ro"; s.textContent = o.who || ""; who.append(s); }
+    const ticks = document.createElement("div"); ticks.className = "c-ticks";
+    TICKS.forEach(([k2, txt])=>{
+      const b = document.createElement(o.edit ? "button" : "span");
+      b.className = "tk tk-" + k2 + (o.status === k2 ? " on" : "");
+      if (o.edit){ b.type = "button"; b.dataset.tick = k2; b.setAttribute("aria-pressed", String(o.status === k2)); }
+      const box = document.createElement("i"); const t = document.createElement("span"); t.textContent = txt;
+      b.append(box, t); ticks.append(b);
+    });
+    el.append(who, ticks);
   }
-  if (item.id && S.mergeSel && S.mergeSel.includes(item.id)) el.classList.add("selected");
-  function doClick(e){
-    if (S.linking && opts.linkAware){ opts.onLinkClick(item.id); return; }
-    if (opts.selectable && S.mergeMode){
-      const i = S.mergeSel.indexOf(item.id);
-      if (i>=0) S.mergeSel.splice(i,1); else S.mergeSel.push(item.id);
-      opts.onSelectChange(); return;
-    }
-    if (opts.statusButtons || opts.linkAware) return; // who does a task changes only through its buttons (steps 2 and 4)
-    cycleStatus(item); el.dataset.status = item.status; if (opts.linkAware) renderConstraints(); scheduleSave();
-  }
-  if (!opts.readonly || opts.linkAware){
-    el.addEventListener("click", (e)=>{
-      if (e.target.closest(".del") || e.target.closest(".tools") || lbl.isContentEditable) return;
-      if ((opts.selectable && S.mergeMode) || (opts.linkAware && S.linking)){ doClick(e); return; } // instant, no rename risk in these modes
-      clearTimeout(el._clickTimer);
-      el._clickTimer = setTimeout(()=>doClick(e), 220);
-    });
-  }
-  if (!opts.readonly){
-    el.addEventListener("dblclick", (e)=>{
-      if (e.target.closest(".del") || e.target.closest(".tools")) return;
-      clearTimeout(el._clickTimer);
-      el.draggable = false;
-      lbl.contentEditable="true"; lbl.focus();
-      document.getSelection().selectAllChildren(lbl);
-    });
-    lbl.addEventListener("blur", ()=>{
-      lbl.contentEditable="false"; item.label = lbl.textContent.trim()||item.label; lbl.textContent=item.label;
-      if (opts.draggable) el.draggable = true;
-      scheduleSave();
-    });
-    lbl.addEventListener("keydown", (e)=>{ if (e.key==="Enter"){ e.preventDefault(); lbl.blur(); } });
-  }
-  if (opts.draggable && !(opts.selectable && S.mergeMode)){
-    el.draggable = true;
-    el.addEventListener("dragstart", (e)=>{
-      if (lbl.isContentEditable){ e.preventDefault(); return; }
-      dragId = item.id;
-      e.dataTransfer.setData("text/plain", item.id);
-      e.dataTransfer.effectAllowed = "move";
-      setTimeout(()=>el.classList.add("dragging"), 0);
-    });
-    el.addEventListener("dragend", ()=>{
-      dragId = null;
-      el.classList.remove("dragging");
-      el.parentElement && el.parentElement.querySelectorAll(".chip").forEach((c)=>c.classList.remove("drop-before","drop-after","drop-merge"));
-    });
-    el.addEventListener("dragover", (e)=>{
-      if (dragId===null || dragId===item.id) return;
-      e.preventDefault();
-      const r = el.getBoundingClientRect();
-      const frac = (e.clientX - r.left) / r.width;
-      el.classList.remove("drop-before","drop-after","drop-merge");
-      if (opts.allowMerge && frac>0.28 && frac<0.72) el.classList.add("drop-merge");
-      else el.classList.add(frac<0.5 ? "drop-before" : "drop-after");
-    });
-    el.addEventListener("dragleave", ()=>{ el.classList.remove("drop-before","drop-after","drop-merge"); });
-    el.addEventListener("drop", (e)=>{
-      e.preventDefault();
-      el.classList.remove("drop-before","drop-after","drop-merge");
-      if (dragId===null || dragId===item.id) return;
-      const r = el.getBoundingClientRect();
-      const frac = (e.clientX - r.left) / r.width;
-      if (opts.allowMerge && frac>0.28 && frac<0.72) opts.onDragMerge(dragId, item.id);
-      else opts.onDragReorder(dragId, item.id, frac<0.5);
-    });
+  if (o.tools && o.tools.length){
+    const tl = document.createElement("div"); tl.className = "c-tools";
+    o.tools.forEach(([act, txt])=>{ const b = document.createElement("button"); b.type = "button"; b.dataset.act = act; b.textContent = txt; tl.append(b); });
+    el.append(tl);
   }
   return el;
 }
-
-function moveItem(list, id, dir){
-  const i = list.findIndex((x)=>x.id===id); if (i<0) return;
-  const j = i+dir; if (j<0 || j>=list.length) return;
-  const tmp = list[i]; list[i]=list[j]; list[j]=tmp;
+// a hexagon place: the hexagon if there is one, otherwise a grey place to click
+function hexPlace(c, o){
+  const p = document.createElement("div");
+  p.className = "hexplace" + (o.can ? " can" : "") + (o.dim ? " dim" : "") + (o.stay ? " stay" : "");
+  if (o.owner) p.dataset.owner = o.owner;
+  if (o.row) p.dataset.row = o.row;
+  if (o.drop) p.dataset.drop = "hex";
+  if (c){
+    const longest = Math.max(0, ...c.label.split(/\s+/).map((w)=> w.length));
+    const h = document.createElement("div"); h.className = "hex " + c.kind + (longest > 13 ? " xs" : longest > 10 ? " sm" : ""); h.dataset.cid = c.id;
+    if (o.drag) h.dataset.drag = "hex";
+    h.title = (c.kind === "green" ? "AI removes the constraint: " : "The constraint stays or is new: ") + c.label;
+    const k = document.createElement("span"); k.className = "hx-k"; k.textContent = c.kind === "green" ? "AI removes" : "Stays or new";
+    const l = document.createElement("span"); l.className = "hx-l"; l.textContent = c.label;
+    h.append(k, l); p.append(h);
+  } else if (!o.none){
+    const ph = document.createElement("div"); ph.className = "hx-ph"; ph.innerHTML = "<span>constraint</span>"; p.append(ph);
+  }
+  return p;
 }
-function dropReorder(list, draggedId, targetId, before){
-  const from = list.findIndex((x)=>x.id===draggedId); if (from<0) return;
-  const [moved] = list.splice(from,1);
-  let to = list.findIndex((x)=>x.id===targetId); if (to<0){ list.splice(from,0,moved); return; }
-  list.splice(before?to:to+1, 0, moved);
+function rowEl(kind, label){
+  const row = document.createElement("div"); row.className = "row " + kind;
+  const lb = document.createElement("div"); lb.className = "row-label"; lb.innerHTML = "<span>" + label + "</span>";
+  const cols = document.createElement("div"); cols.className = "cols"; cols.dataset.row = kind === "today" ? "today" : "rw";
+  row.append(lb, cols);
+  return { row, cols };
 }
-function renderTasks(){
-  [taskLane, taskLane2].forEach((lane)=>{
-    if (!lane) return;
-    lane.innerHTML=""; lane.classList.toggle("empty", S.tasks.length===0);
-    S.tasks.forEach((t)=>{
-      const linkAware = lane===taskLane2;
-      const chip = makeChip(t, {
-        onDelete: (id)=>{ S.tasks = S.tasks.filter((x)=>x.id!==id); S.constraints.forEach((c)=>c.taskIds=c.taskIds.filter((x)=>x!==id)); renderTasks(); renderConstraints(); scheduleSave(); },
-        arrows: lane===taskLane,
-        statusButtons: lane===taskLane,
-        onStatus: ()=>{ renderTasks(); renderConstraints(); scheduleSave(); },
-        onMove: lane===taskLane ? (id,dir)=>{ moveItem(S.tasks,id,dir); renderTasks(); scheduleSave(); } : null,
-        draggable: lane===taskLane,
-        allowMerge: false,
-        onDragReorder: (draggedId,targetId,before)=>{ dropReorder(S.tasks,draggedId,targetId,before); renderTasks(); scheduleSave(); },
-        linkAware,
-        onLinkClick: (id)=>{
-          const c = S.constraints.find((x)=>x.id===S.linking); if (!c) return;
-          const i = c.taskIds.indexOf(id);
-          if (i>=0) c.taskIds.splice(i,1); else c.taskIds.push(id);
-          renderTasks(); renderConstraints(); scheduleSave();
-        }
-      });
-      if (linkAware){
-        if (S.constraints.some((c)=>c.taskIds.includes(t.id))) chip.classList.add("placed");
-        chip.draggable = true;
-        chip.addEventListener("dragstart",(e)=>{ linkDragId = t.id; e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "link"; });
-        chip.addEventListener("dragend",()=>{ linkDragId = null; document.querySelectorAll(".crow.drop-target").forEach((r)=>r.classList.remove("drop-target")); });
-      }
-      if (linkAware && S.linking){
-        chip.classList.add("linkable");
-        const c = S.constraints.find((x)=>x.id===S.linking);
-        if (c && c.taskIds.includes(t.id)) chip.classList.add("linked");
-      }
-      lane.appendChild(chip);
-    });
-  });
+function slotEl(row, i, extra){
+  const s = document.createElement("div"); s.className = "slot"; s.dataset.row = row; s.dataset.i = i;
+  if (extra) Object.assign(s.dataset, extra);
+  return s;
+}
+function emptyText(slot, a, b){
+  const s1 = document.createElement("span"); s1.className = "ph1"; s1.textContent = a; slot.append(s1);
+  if (b){ const s2 = document.createElement("span"); s2.className = "ph2"; s2.textContent = b; slot.append(s2); }
 }
 
-/* ================= CONSTRAINTS (screen 2) ================= */
-const constrLane = document.getElementById("constrLane");
-const linkBanner = document.getElementById("linkBanner");
-
-document.getElementById("constrAdd").addEventListener("click", ()=>{
-  const inp = document.getElementById("constrInput");
-  if (inp.value.trim()){ splitItems(inp.value).forEach((label)=> S.constraints.push({id:newId(),label,kind:"eroded",taskIds:[]})); inp.value=""; renderConstraints(); scheduleSave(); }
+/* ================= 2 · TASK CARDS ================= */
+const board1 = document.getElementById("board1");
+const taskInput = document.getElementById("taskInput");
+function addTasks(text){
+  const items = text.split(/[\n;]/).map((t)=> t.trim().slice(0, 90)).filter(Boolean);
+  for (const label of items){
+    if (S.tasks.length >= MAX_TASKS){ showToast("Twelve cards is the most. Less is more."); break; }
+    S.tasks.push({ id:newId(), label, who:"", status:"", dropped:false });
+  }
+  changed();
+}
+document.getElementById("taskAdd").addEventListener("click", ()=>{ if (taskInput.value.trim()){ addTasks(taskInput.value); taskInput.value = ""; } taskInput.focus(); });
+taskInput.addEventListener("keydown", (e)=>{ if (e.key === "Enter"){ e.preventDefault(); document.getElementById("taskAdd").click(); } });
+taskInput.addEventListener("paste", (e)=>{
+  const t = (e.clipboardData || window.clipboardData).getData("text");
+  if (t && /[\n;]/.test(t.trim())){ e.preventDefault(); addTasks(t); }
 });
-document.getElementById("constrInput").addEventListener("keydown", (e)=>{ if (e.key==="Enter"){ e.preventDefault(); document.getElementById("constrAdd").click(); } });
-
-function renderConstraints(){
-  constrLane.innerHTML=""; constrLane.classList.toggle("empty", S.constraints.length===0);
-  document.querySelectorAll(".lane").forEach((l)=>l.classList.toggle("linking", !!S.linking));
-  linkBanner.classList.toggle("show", !!S.linking);
-  S.constraints.forEach((c, ci)=>{
-    const el = document.createElement("div");
-    el.className = "cchip"; el.dataset.kind = c.kind;
-    const seg = document.createElement("span"); seg.className = "seg kseg";
-    [["eroded","Eroded"],["endures","Endures"],["emerges","Emerges"]].forEach(([k,txt])=>{
-      const b = document.createElement("button"); b.type = "button"; b.textContent = txt;
-      b.classList.toggle("on", c.kind===k); b.setAttribute("aria-pressed", String(c.kind===k));
-      b.addEventListener("click",(e)=>{ e.stopPropagation(); if (c.kind===k) return; c.kind = k; renderConstraints(); scheduleSave(); });
-      seg.appendChild(b);
-    });
-    const lbl = document.createElement("span"); lbl.className="lbl"; lbl.textContent=c.label;
-    const del = document.createElement("button"); del.className="del"; del.textContent="×"; del.title="Delete";
-    del.addEventListener("click",(e)=>{ e.stopPropagation(); S.constraints=S.constraints.filter((x)=>x.id!==c.id); if(S.linking===c.id) S.linking=null; renderConstraints(); renderTasks(); scheduleSave(); });
-    const linkBtn = document.createElement("button"); linkBtn.className="link-btn"; linkBtn.textContent = S.linking===c.id ? "Done" : "🔗 Link";
-    if (S.linking===c.id) linkBtn.classList.add("active");
-    linkBtn.addEventListener("click",(e)=>{ e.stopPropagation(); markTip("link"); S.linking = S.linking===c.id ? null : c.id; renderConstraints(); renderTasks(); });
-    el.append(seg, del, lbl, document.createElement("br"), linkBtn);
-    const row = document.createElement("div"); row.className = "crow";
-    const links = document.createElement("div"); links.className = "clinks";
-    const linkedTasks = S.tasks.filter((t)=>c.taskIds.includes(t.id));
-    links.classList.toggle("none", linkedTasks.length===0);
-    linkedTasks.forEach((t)=>{
-      const m = document.createElement("span"); m.className = "mchip"; m.dataset.status = t.status;
-      const ml = document.createElement("span"); ml.textContent = t.label;
-      const un = document.createElement("button"); un.textContent = "×"; un.title = "Unlink";
-      un.addEventListener("click",()=>{ c.taskIds = c.taskIds.filter((x)=>x!==t.id); renderConstraints(); renderTasks(); scheduleSave(); });
-      m.append(ml, un); links.appendChild(m);
-    });
-    if (ci===0 && linkedTasks.length===0 && !S.linking && !tipSeen("link")){
-      links.classList.remove("none");
-      links.appendChild(makeTip("Press <b>Link</b>, then click the task it belongs to.", "left", ()=>{ markTip("link"); renderConstraints(); }));
+function renderBoard1(){
+  board1.innerHTML = "";
+  const n = Math.max(MIN_PLACES, Math.min(MAX_TASKS, S.tasks.length + 1));   // always one empty place to add a task
+  const { row, cols } = rowEl("today", "Today");
+  for (let i = 0; i < n; i++){
+    const col = document.createElement("div"); col.className = "col";
+    const t = S.tasks[i];
+    const slot = slotEl("today", i, { drop:"today" });
+    if (t){
+      slot.classList.add("filled");
+      slot.append(cardEl({ id:t.id, row:"today", label:t.label, who:t.who, status:t.status, num:i + 1, edit:true, drag:"task",
+        tools:[["left","◀"],["right","▶"],["rename","Rename"],["del","Delete"]] }));
+    } else {
+      emptyText(slot, "task", i === S.tasks.length ? "+ Add a task" : "");
+      if (i === S.tasks.length) slot.classList.add("can-add");
     }
-    row.addEventListener("dragover",(e)=>{ if (linkDragId===null) return; e.preventDefault(); row.classList.add("drop-target"); });
-    row.addEventListener("dragleave",(e)=>{ if (!row.contains(e.relatedTarget)) row.classList.remove("drop-target"); });
-    row.addEventListener("drop",(e)=>{
-      if (linkDragId===null) return; e.preventDefault(); row.classList.remove("drop-target");
-      markTip("link");
-      if (!c.taskIds.includes(linkDragId)) c.taskIds.push(linkDragId);
-      linkDragId = null; renderConstraints(); renderTasks(); scheduleSave();
-    });
-    row.append(el, links);
-    lbl.addEventListener("dblclick",(e)=>{ e.stopPropagation(); lbl.contentEditable="true"; lbl.focus(); document.getSelection().selectAllChildren(lbl); });
-    lbl.addEventListener("blur", ()=>{ lbl.contentEditable="false"; c.label=lbl.textContent.trim()||c.label; lbl.textContent=c.label; scheduleSave(); });
-    lbl.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); lbl.blur(); } });
-    constrLane.appendChild(row);
-  });
+    col.append(slot); cols.append(col);
+  }
+  board1.append(row);
 }
 
-/* ================= REBUNDLE (screen 3) ================= */
-const rebLane = document.getElementById("rebLane");
-const beforeLane = document.getElementById("beforeLane");
-// Step 4 starts from a copy of the step 2 tasks, the way step 3 shows them. A task added in step 2
-// later joins the copy the next time step 4 opens; a task deleted here stays deleted.
-// S.rebFrom lists the step 2 tasks already copied.
-function syncRebundle(){
-  // work saved before the copy was automatic: treat today's tasks as copied, so nothing doubles
-  if (!Array.isArray(S.rebFrom)) S.rebFrom = S.rebundle.length ? S.tasks.map((t)=>t.id) : [];
-  let added = false;
-  S.tasks.forEach((t)=>{
-    if (S.rebFrom.includes(t.id)) return;
-    S.rebundle.push({ id:newId(), label:t.label, status:t.status });
-    S.rebFrom.push(t.id); added = true;
-  });
-  S.rebFrom = S.rebFrom.filter((id)=> S.tasks.some((t)=>t.id===id));
-  return added;
+/* ================= 3 · CONSTRAINTS ================= */
+const board2 = document.getElementById("board2");
+function renderBoard2(){
+  board2.innerHTML = "";
+  const n = Math.max(MIN_PLACES, S.tasks.length);
+  const { row, cols } = rowEl("today", "Today");
+  for (let i = 0; i < n; i++){
+    const col = document.createElement("div"); col.className = "col";
+    const t = S.tasks[i];
+    if (t){
+      col.append(hexPlace(hexToday(t), { owner:t.id, row:"today", can:true, drop:true, drag:true }));
+      const slot = slotEl("today", i); slot.classList.add("filled");
+      slot.append(cardEl({ id:t.id, row:"today", label:t.label, who:t.who, status:t.status, num:i + 1 }));
+      col.append(slot);
+    } else {
+      col.append(hexPlace(null, { dim:true }));
+      const slot = slotEl("today", i); emptyText(slot, "task"); col.append(slot);
+    }
+    cols.append(col);
+  }
+  board2.append(row);
+  // hexagons on no task wait here until someone drags them onto one
+  const tray = document.getElementById("tray");
+  const loose = S.constraints.filter((c)=> !c.taskId);
+  tray.innerHTML = "";
+  tray.hidden = !loose.length;
+  if (loose.length){
+    const p = document.createElement("span"); p.textContent = "Not on a task yet: drag each one onto a task.";
+    tray.append(p);
+    loose.forEach((c)=> tray.append(hexPlace(c, { drag:true, owner:"", row:"tray" })));
+  }
+  if (!S.tasks.length){
+    const note = document.createElement("p"); note.className = "summary"; note.style.margin = "10px 0 0 6px";
+    note.textContent = "Write your task cards in step 2 first.";
+    board2.append(note);
+  }
 }
-document.getElementById("rebAdd").addEventListener("click", ()=>{
-  const inp = document.getElementById("rebInput");
-  if (inp.value.trim()){ splitItems(inp.value).forEach((label)=> S.rebundle.push({id:newId(),label,status:"human"})); inp.value=""; renderRebundle(); scheduleSave(); }
+
+/* ================= 4 · REWIRE ================= */
+const board3 = document.getElementById("board3");
+
+const CHAIN_SVG = '<svg viewBox="0 0 10.4 4.6" fill="none" stroke="#000A56" stroke-width="0.8"><rect x="0.4" y="0.4" width="6.2" height="3.8" rx="1.9"/><rect x="3.8" y="0.4" width="6.2" height="3.8" rx="1.9"/></svg>';
+function renderBoard3(){
+  board3.innerHTML = ""; board3._near = -1;
+  const n = rwCols();
+  // Today: what stays behind (a faint card where a task moved out, a crossed-out card when dropped)
+  const top = rowEl("today", "Today");
+  for (let i = 0; i < n; i++){
+    const col = document.createElement("div"); col.className = "col";
+    const t = S.tasks[i];
+    if (t){
+      const moved = !!rwOfTask(t.id);
+      const c = hexToday(t);
+      col.append(hexPlace(c, { stay:moved, none:moved && !c }));
+      const slot = slotEl("today", i, { drop:"today", tid:t.id }); slot.classList.add("filled");
+      if (moved) slot.append(cardEl({ id:t.id, row:"today", label:t.label, num:i + 1, ghost:true }));
+      else if (t.dropped) slot.append(cardEl({ id:t.id, row:"today", label:t.label, who:t.who, status:t.status, dropped:true, tools:[["undrop","Undo drop"]] }));
+      else slot.append(cardEl({ id:t.id, row:"today", label:t.label, who:t.who, status:t.status, num:i + 1, drag:"task", tools:[["down","↓ Move down"],["drop","Drop"]] }));
+      col.append(slot);
+    } else {
+      col.append(hexPlace(null, { dim:true }));
+      const slot = slotEl("today", i); emptyText(slot, ""); slot.style.opacity = ".45"; col.append(slot);
+    }
+    top.cols.append(col);
+  }
+  const gap = document.createElement("div"); gap.className = "row-gap";
+  gap.innerHTML = '<svg viewBox="0 0 16 32" fill="none" stroke="#005DC4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="2" x2="8" y2="28"/><polyline points="2,22 8,29 14,22"/></svg>';
+  // Rewired: the cards that moved down or are new, and the hexagons under them
+  const bot = rowEl("rw", "Rewired");
+  for (let i = 0; i < n; i++){
+    const col = document.createElement("div"); col.className = "col";
+    const r = rwAt(i);
+    const slot = slotEl("rw", i, { drop:"rw" });
+    if (r){
+      slot.classList.add("filled");
+      const t = r.src ? taskById(r.src) : null;
+      const tools = [["left","◀"],["right","▶"], r.src ? ["back","↑ Move up"] : ["delnew","Delete"]];
+      slot.append(cardEl({ id:r.id, row:"rw", label:r.label, who:r.who, was: t && t.who && t.who.trim().toLowerCase() !== (r.who || "").trim().toLowerCase() ? t.who : "",
+        status:r.status, num: r.src ? numOf(r.src) : 0, isNew:r.isNew, edit:true, drag:"rw", tools }));
+      col.append(slot, hexPlace(hexRewired(r), { owner:r.id, row:"rw", can:true, drop:true, drag:true }));
+    } else {
+      slot.classList.add("can-add"); emptyText(slot, "task", "+ New task");
+      col.append(slot, hexPlace(null, { dim:true }));
+    }
+    bot.cols.append(col);
+  }
+  // marks on the Rewired row: + between two cards, the chain, the merge loop
+  const x = (i) => i * (CW + GAP);
+  for (let i = 0; i < n - 1; i++){
+    const a = rwAt(i), b = rwAt(i + 1);
+    if (!a || !b) continue;
+    const l = S.links.find((k)=> k.a === a.id && k.b === b.id);
+    if (l && l.t === "merge") continue;
+    const z = document.createElement("div"); z.className = "gapz"; z.dataset.g = i; z.style.left = (x(i + 1) - GAP / 2 - 14) + "px";
+    if (l && l.t === "chain"){
+      z.innerHTML = '<button type="button" class="chain-btn" data-chain="' + esc(a.id) + '" title="AI chain: one person checks the end result and answers for it. Click to unlink.">' + CHAIN_SVG + "</button>";
+    } else {
+      z.innerHTML = '<button type="button" class="gap-add" data-gap="' + esc(a.id) + '" aria-expanded="false" title="Merge these two, or link them into an AI chain">+</button>';
+    }
+    bot.cols.append(z);
+  }
+  // merge loops: one line around cards that became one job
+  let i = 0;
+  while (i < n){
+    const a = rwAt(i);
+    if (!a){ i++; continue; }
+    let j = i;
+    while (rwAt(j) && rwAt(j + 1) && S.links.some((k)=> k.a === rwAt(j).id && k.b === rwAt(j + 1).id && k.t === "merge")) j++;
+    if (j > i){
+      const loop = document.createElement("div"); loop.className = "loop";
+      loop.style.left = (x(i) - 7) + "px"; loop.style.top = "-8px";
+      loop.style.width = ((j - i + 1) * CW + (j - i) * GAP + 14) + "px"; loop.style.height = (CH + 16) + "px";
+      loop.innerHTML = '<span class="loop-tag">one job<button type="button" data-unmerge="' + esc(a.id) + '" title="Undo the merge">×</button></span>';
+      bot.cols.append(loop);
+    }
+    i = j + 1;
+  }
+  board3.append(top.row, gap, bot.row);
+  renderAfter();
+  requestAnimationFrame(drawArrows);
+}
+// grey arrows from each task's old place to where it went
+function drawArrows(){
+  if (step !== 3) return;
+  let svg = board3.querySelector("svg.ov");
+  if (!svg){ svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "ov"); board3.append(svg); }
+  const br = board3.getBoundingClientRect();
+  svg.setAttribute("width", board3.scrollWidth); svg.setAttribute("height", board3.scrollHeight);
+  let paths = "";
+  S.rewired.forEach((r)=>{
+    if (!r.src) return;
+    const from = board3.querySelector('.slot[data-row="today"][data-tid="' + CSS.escape(r.src) + '"]');
+    const to = board3.querySelector('.slot[data-row="rw"][data-i="' + r.slot + '"]');
+    if (!from || !to) return;
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const x1 = a.left + a.width / 2 - br.left, y1 = a.bottom - br.top + 3;
+    const x2 = b.left + b.width / 2 - br.left, y2 = b.top - br.top - 5;
+    const dy = Math.max(18, (y2 - y1) / 2);
+    paths += '<path d="M' + x1 + "," + y1 + " C" + x1 + "," + (y1 + dy) + " " + x2 + "," + (y2 - dy) + " " + x2 + "," + y2 + '"/>';
+  });
+  svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#98A2B8"/></marker></defs>' +
+    '<g fill="none" stroke="#98A2B8" stroke-width="1.7" marker-end="url(#ah)">' + paths + "</g>";
+}
+function renderAfter(){
+  const merges = S.links.filter((l)=> l.t === "merge").length;
+  const chains = S.links.filter((l)=> l.t === "chain" && !S.links.some((k)=> k.t === "chain" && k.b === l.a)).length;
+  const jobs = S.rewired.length - merges;
+  const waiting = S.tasks.filter((t)=> !t.dropped && !rwOfTask(t.id)).length;
+  const dropped = S.tasks.filter((t)=> t.dropped && !rwOfTask(t.id)).length;
+  const newOnes = S.rewired.filter((r)=> r.isNew).length;
+  const bits = [];
+  if (S.tasks.length) bits.push("Today: " + S.tasks.length + (S.tasks.length === 1 ? " task." : " tasks."));
+  if (S.rewired.length) bits.push("Rewired: " + S.rewired.length + (S.rewired.length === 1 ? " task" : " tasks") + (merges ? " in " + jobs + (jobs === 1 ? " job" : " jobs") : "") +
+    [newOnes ? newOnes + " new" : "", dropped ? dropped + " dropped" : "", chains ? chains + (chains === 1 ? " AI chain" : " AI chains") : ""].filter(Boolean).map((s)=> ", " + s).join("") + ".");
+  const aiOrange = S.rewired.filter((r)=> r.status === "ai" && (hexRewired(r) || {}).kind === "orange").length;
+  if (aiOrange) bits.push(aiOrange + (aiOrange === 1 ? " card is" : " cards are") + " ticked AI does but " + (aiOrange === 1 ? "keeps" : "keep") + " an orange hexagon: a person is still needed there.");
+  if (S.rewired.length && waiting) bits.push(waiting + (waiting === 1 ? " task waits" : " tasks wait") + " in Today: move " + (waiting === 1 ? "it" : "them") + " down or drop " + (waiting === 1 ? "it." : "them."));
+  document.getElementById("summary").textContent = bits.join(" ");
+}
+
+function moveDown(tid, prefer){
+  const t = taskById(tid);
+  if (!t || rwOfTask(tid)) return;
+  const want = prefer != null ? prefer : S.tasks.indexOf(t);
+  const slot = rwAt(want) ? freeSlotNear(want) : want;
+  S.rewired.push({ id:newId(), src:tid, label:t.label, who:t.who, status:t.status, slot, isNew:false });
+  t.dropped = false;
+}
+function removeRw(id){
+  const r = rwById(id); if (!r) return;
+  // a hexagon written for this card goes back with it (to its task), or goes when a new card goes
+  S.constraints = S.constraints.filter((c)=> !(c.taskId === id && !r.src));
+  S.constraints.forEach((c)=>{ if (c.taskId === id) c.taskId = (S.constraints.some((o)=> o.taskId === r.src) ? null : r.src); });
+  S.rewired = S.rewired.filter((x)=> x.id !== id);
+}
+function addNewAt(slot){
+  const r = { id:newId(), src:null, label:"", who:"", status:"", slot, isNew:true };
+  S.rewired.push(r);
+  changed();
+  editLabel(r.id, "rw", true);
+}
+function nudge(r, d){
+  const to = r.slot + d; if (to < 0) return;
+  const other = rwAt(to);
+  if (other) other.slot = r.slot;
+  r.slot = to;
+}
+
+/* ---------------- clicks on the boards ---------------- */
+function onBoardClick(e){
+  const tk = e.target.closest("[data-tick]");
+  if (tk){
+    const card = tk.closest(".card"), o = objOf(card); if (!o) return;
+    o.status = o.status === tk.dataset.tick ? "" : tk.dataset.tick;
+    changed(); return;
+  }
+  const act = e.target.closest("[data-act]");
+  if (act){ doAct(act.dataset.act, act.closest(".card")); return; }
+  const g = e.target.closest("[data-gap]");
+  if (g){ openGapMenu(g, g.dataset.gap); return; }
+  const ch = e.target.closest("[data-chain]");
+  if (ch){ S.links = S.links.filter((l)=> l.a !== ch.dataset.chain); changed(); showToast("Chain unlinked"); return; }
+  const um = e.target.closest("[data-unmerge]");
+  if (um){ unmerge(um.dataset.unmerge); changed(); return; }
+  const add = e.target.closest(".slot.can-add");
+  if (add){
+    if (add.dataset.row === "rw") addNewAt(+add.dataset.i);
+    else taskInput.focus();
+    return;
+  }
+  // a tap on a card (touch) shows its moves; a tap elsewhere hides them
+  const card = e.target.closest(".card");
+  document.querySelectorAll(".card.sel").forEach((c)=>{ if (c !== card) c.classList.remove("sel"); });
+  if (card && (lastPointer === "touch" || matchMedia("(hover: none)").matches) && !e.target.closest("input")) card.classList.toggle("sel");
+}
+// the merge loop is a run of merge links; undo removes every link of that run
+function unmerge(firstId){
+  let cur = rwById(firstId);
+  while (cur){
+    const l = S.links.find((k)=> k.a === cur.id && k.t === "merge");
+    if (!l) break;
+    S.links = S.links.filter((k)=> k !== l);
+    cur = rwById(l.b);
+  }
+}
+function objOf(card){
+  if (!card) return null;
+  return card.dataset.row === "rw" ? rwById(card.dataset.id) : taskById(card.dataset.id);
+}
+function doAct(act, card){
+  const id = card && card.dataset.id;
+  if (act === "left" || act === "right"){
+    if (card.dataset.row === "today"){
+      const i = S.tasks.findIndex((t)=> t.id === id), j = i + (act === "left" ? -1 : 1);
+      if (i < 0 || j < 0 || j >= S.tasks.length) return;
+      [S.tasks[i], S.tasks[j]] = [S.tasks[j], S.tasks[i]];
+    } else { const r = rwById(id); if (r) nudge(r, act === "left" ? -1 : 1); }
+    changed();
+    return;
+  }
+  if (act === "rename"){ editLabel(id, card.dataset.row); return; }
+  if (act === "del"){
+    if (!confirm("Delete this task card?")) return;
+    const r = rwOfTask(id); if (r) removeRw(r.id);
+    S.constraints.forEach((c)=>{ if (c.taskId === id) c.taskId = null; });
+    S.tasks = S.tasks.filter((t)=> t.id !== id);
+    changed(); return;
+  }
+  // after a move, the keyboard focus follows the card to its new place
+  if (act === "down"){ moveDown(id); changed(); const r = rwOfTask(id); if (r) restoreFocus({ id:r.id, row:"rw", sel:"" }); return; }
+  if (act === "drop"){ const t = taskById(id); if (t){ t.dropped = true; changed(); restoreFocus({ id, row:"today", sel:'[data-act="undrop"]' }); } return; }
+  if (act === "undrop"){ const t = taskById(id); if (t){ t.dropped = false; changed(); restoreFocus({ id, row:"today", sel:'[data-act="drop"]' }); } return; }
+  if (act === "back"){ const r = rwById(id), src = r && r.src; removeRw(id); changed(); if (src) restoreFocus({ id:src, row:"today", sel:"" }); return; }
+  if (act === "delnew"){ removeRw(id); changed(); return; }
+}
+// rename a card in place: Enter or a click elsewhere keeps the words
+function editLabel(id, row, isNewCard){
+  const card = document.querySelector('.card[data-id="' + CSS.escape(id) + '"][data-row="' + row + '"]');
+  if (!card) return;
+  const lab = card.querySelector(".c-label");
+  lab.contentEditable = "true"; lab.spellcheck = true;
+  lab.focus();
+  const sel = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(lab); sel.removeAllRanges(); sel.addRange(rg);
+  const done = (keep)=>{
+    lab.removeEventListener("blur", onBlur); lab.removeEventListener("keydown", onKey);
+    const o = row === "rw" ? rwById(id) : taskById(id);
+    const words = lab.textContent.replace(/\s+/g, " ").trim().slice(0, 90);
+    if (o){
+      if (keep && words) o.label = words;
+      if (!o.label && isNewCard){ removeRw(id); }
+    }
+    changedSoon();
+  };
+  const onBlur = ()=> done(true);
+  const onKey = (e)=>{ if (e.key === "Enter"){ e.preventDefault(); lab.blur(); } if (e.key === "Escape"){ e.preventDefault(); lab.removeEventListener("blur", onBlur); done(false); } };
+  lab.addEventListener("blur", onBlur); lab.addEventListener("keydown", onKey);
+}
+function onBoardDblClick(e){
+  const lab = e.target.closest(".c-label"); if (!lab) return;
+  const card = lab.closest(".card");
+  if (!card || card.classList.contains("ghost") || card.classList.contains("dropped")) return;
+  if ((step === 1 && card.dataset.row === "today") || (step === 3 && card.dataset.row === "rw")) editLabel(card.dataset.id, card.dataset.row);
+}
+function onBoardInput(e){
+  const w = e.target.closest("[data-who]"); if (!w) return;
+  const o = objOf(w.closest(".card")); if (!o) return;
+  o.who = w.value; w.title = w.value; scheduleSave();
+}
+// a new WHO on a Rewired card crosses out the old one in place: redrawing the board here would swallow the next click
+function onBoardChange(e){
+  const w = e.target.closest("[data-who]"); if (!w || step !== 3) return;
+  const card = w.closest(".card"), r = card && rwById(card.dataset.id); if (!r) return;
+  const t = r.src ? taskById(r.src) : null;
+  const was = t && t.who && t.who.trim().toLowerCase() !== (r.who || "").trim().toLowerCase() ? t.who : "";
+  let x = card.querySelector(".c-who .was");
+  if (was){ if (!x){ x = document.createElement("s"); x.className = "was"; w.before(x); } x.textContent = was; x.title = "Was: " + was; }
+  else if (x) x.remove();
+}
+[board1, board2, board3].forEach((b)=>{
+  b.addEventListener("focusout", (e)=>{ const c = e.target.closest(".card.kb"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("kb"); });
+  b.addEventListener("click", onBoardClick);
+  b.addEventListener("dblclick", onBoardDblClick);
+  b.addEventListener("input", onBoardInput);
+  b.addEventListener("change", onBoardChange);
 });
-document.getElementById("rebInput").addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); document.getElementById("rebAdd").click(); } });
-
-function renderRebundle(){
-  beforeLane.innerHTML=""; beforeLane.classList.toggle("empty", S.tasks.length===0);
-  S.tasks.forEach((t)=> beforeLane.appendChild(makeChip(t,{readonly:true})));
-
-  rebLane.innerHTML=""; rebLane.classList.toggle("empty", S.rebundle.length===0);
-  S.rebundle.forEach((t)=>{
-    rebLane.appendChild(makeChip(t,{
-      onDelete: (id)=>{ S.rebundle=S.rebundle.filter((x)=>x.id!==id); S.mergeSel=S.mergeSel.filter((x)=>x!==id); renderRebundle(); scheduleSave(); },
-      arrows: !S.mergeMode,
-      statusButtons: !S.mergeMode,
-      onStatus: ()=>{ renderRebundle(); scheduleSave(); },
-      onMove: (id,dir)=>{ moveItem(S.rebundle,id,dir); renderRebundle(); scheduleSave(); },
-      draggable: true,
-      allowMerge: true,
-      onDragReorder: (draggedId,targetId,before)=>{ dropReorder(S.rebundle,draggedId,targetId,before); renderRebundle(); scheduleSave(); },
-      onDragMerge: (draggedId,targetId)=>{
-        const from = S.rebundle.find((x)=>x.id===draggedId), to = S.rebundle.find((x)=>x.id===targetId);
-        if (!from || !to) return;
-        to.label = to.label + " + " + from.label;
-        S.rebundle = S.rebundle.filter((x)=>x.id!==draggedId);
-        markTip("merge");
-        renderRebundle(); scheduleSave();
-      },
-      selectable: true,
-      onSelectChange: ()=>{ renderRebundle(); }
-    }));
-  });
-  document.getElementById("counter").innerHTML = "<b>"+S.tasks.length+"</b> original tasks → <b>"+S.rebundle.length+"</b> " + M.counterTail
-    + (S.rebundle.length && S.rebundle.length < S.tasks.length ? ". You merged some into fewer roles." : "");
-  document.getElementById("mergeMode").classList.toggle("active", S.mergeMode);
-  document.getElementById("mergeMode").textContent = S.mergeMode ? "Done selecting" : "Select to merge";
-  document.getElementById("mergeGo").classList.toggle("show", S.mergeMode && S.mergeSel.length>=2);
-  document.getElementById("mergeGo").textContent = "Merge " + S.mergeSel.length + " selected →";
-  document.getElementById("modeHint").style.display = S.mergeMode ? "none" : "";
-  const mt = document.getElementById("mergeTip"); mt.innerHTML = "";
-  if (S.rebundle.length >= 2 && !S.mergeMode && !tipSeen("merge"))
-    mt.appendChild(makeTip("Drag one task onto the <b>middle</b> of another to merge them.", "down", ()=>{ markTip("merge"); renderRebundle(); }));
+// a click on a hexagon place opens the hexagon editor
+function onHexClick(e){
+  const p = e.target.closest(".hexplace.can"); if (!p || drag) return;
+  const owner = p.dataset.owner; if (!owner) return;
+  const cid = p.querySelector(".hex") && p.querySelector(".hex").dataset.cid;
+  openHexEditor(p, owner, cid ? S.constraints.find((c)=> c.id === cid) : null);
 }
-document.getElementById("mergeMode").addEventListener("click", ()=>{
-  S.mergeMode = !S.mergeMode; if (!S.mergeMode) S.mergeSel=[]; renderRebundle();
+board2.addEventListener("click", onHexClick);
+board3.addEventListener("click", onHexClick);
+// the + between two Rewired cards shows while the pointer is on either of them
+board3.addEventListener("mouseover", (e)=>{
+  const sl = e.target.closest('.slot[data-row="rw"]'), i = sl ? +sl.dataset.i : -1;
+  if (i === board3._near) return;
+  board3._near = i;
+  board3.querySelectorAll(".gapz.near").forEach((z)=> z.classList.remove("near"));
+  if (i >= 0) board3.querySelectorAll('.gapz[data-g="' + (i - 1) + '"], .gapz[data-g="' + i + '"]').forEach((z)=> z.classList.add("near"));
 });
-document.getElementById("mergeGo").addEventListener("click", ()=>{
-  if (S.mergeSel.length<2) return;
-  const items = S.mergeSel.map((id)=>S.rebundle.find((x)=>x.id===id)).filter(Boolean);
-  if (items.length<2) return;
-  items[0].label = items.map((t)=>t.label).join(" + ");
-  const keepId = items[0].id;
-  S.rebundle = S.rebundle.filter((x)=> x.id===keepId || !S.mergeSel.includes(x.id));
-  S.mergeMode = false; S.mergeSel = []; markTip("merge");
-  renderRebundle(); scheduleSave();
-});
+board3.addEventListener("mouseleave", ()=>{ board3._near = -1; board3.querySelectorAll(".gapz.near").forEach((z)=> z.classList.remove("near")); });
 
-/* ================= OUTCOME (screen 4) ================= */
-// The subject blank (process mode) follows step 1 until someone types in it.
-// S.subject always holds what the card shows, so the Facilitator View matches.
-const procEl = document.getElementById("stmtProc");
-function syncSubject(){
-  if (!procEl || procEl.dataset.auto !== "1") return;
-  S.subject = R.shortSubject(S.processName);
+/* ---------------- a board wider than the window ---------------- */
+function setupMore(sheet){
+  const sc = sheet.querySelector(".board-scroll"); if (!sc) return;
+  const mk = (side, txt, dir, label)=>{
+    const d = document.createElement("div"); d.className = "more " + side;
+    const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.title = label; b.setAttribute("aria-label", label);
+    b.addEventListener("click", ()=> sc.scrollBy({ left: dir * Math.round(sc.clientWidth * 0.7), behavior:"smooth" }));
+    d.append(b); sheet.append(d); return d;
+  };
+  const r = mk("r", "→", 1, "More to the right"), l = mk("l", "←", -1, "More to the left");
+  sheet._more = ()=>{ const max = sc.scrollWidth - sc.clientWidth; r.classList.toggle("on", max > 4 && sc.scrollLeft < max - 4); l.classList.toggle("on", max > 4 && sc.scrollLeft > 4); };
+  sc.addEventListener("scroll", sheet._more, { passive:true });
 }
-function renderOutcome(){
-  document.getElementById("cardProcess").textContent = S.processName || "";
-  if (procEl && procEl.dataset.auto === "1"){ syncSubject(); procEl.textContent = S.subject; }
+function updateMore(){ document.querySelectorAll(".sheet").forEach((sh)=> sh._more && sh._more()); }
+document.querySelectorAll(".sheet").forEach(setupMore);
+
+/* ---------------- popovers ---------------- */
+let pop = null;
+function closePop(commit){
+  if (!pop) return;
+  const p = pop; pop = null;
+  if (commit && p._commit) p._commit();
+  p.remove();
+  document.querySelectorAll('[aria-expanded="true"].gap-add').forEach((b)=> b.setAttribute("aria-expanded", "false"));
 }
-if (procEl){
-  procEl.addEventListener("input", ()=>{
-    const t = procEl.textContent.trim();
-    procEl.dataset.auto = t ? "0" : "1";
-    S.subject = t; scheduleSave();
+// below the anchor, or above it when there is no room below; side: beside it, so what lies under it stays in sight
+function placePop(p, anchor, side){
+  document.body.append(p);
+  const a = anchor.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = document.documentElement.clientWidth;
+  let left = a.left + a.width / 2 - w / 2, top = a.bottom + 8;
+  if (a.bottom + 8 + h > window.innerHeight && a.top - 8 - h > 0) top = a.top - 8 - h;
+  if (side){
+    const c = (anchor.closest(".col") || anchor).getBoundingClientRect();   // clear of the whole column: the hexagon and its task
+    if (c.right + 10 + w <= vw - 10){ left = c.right + 10; top = a.top; }
+    else if (c.left - 10 - w >= 10){ left = c.left - 10 - w; top = a.top; }
+  }
+  left = Math.max(10, Math.min(left, vw - w - 10));
+  p.style.left = (left + window.scrollX) + "px"; p.style.top = (top + window.scrollY) + "px";
+  keepOnScreen(p);
+}
+// something that opened or grew past the bottom of the window scrolls the page just enough to show it
+function keepOnScreen(el){
+  const r = el.getBoundingClientRect(), over = r.bottom - (window.innerHeight - 12);
+  if (over > 0) window.scrollBy({ top: Math.max(0, Math.min(over, r.top - 12)), behavior:"smooth" });
+}
+document.addEventListener("pointerdown", (e)=>{ if (pop && !pop.contains(e.target) && !e.target.closest(".hexplace.can, [data-gap]")) closePop(true); }, true);
+document.addEventListener("keydown", (e)=>{ if (e.key === "Escape" && pop) closePop(false); });
+
+function openHexEditor(anchor, owner, existing){
+  closePop(true);
+  // closing an open editor may have redrawn the board: find this hexagon's place again
+  anchor = document.querySelector('.screen:not([hidden]) .hexplace[data-owner="' + CSS.escape(owner) + '"]') || anchor;
+  const p = document.createElement("div"); p.className = "pop";
+  let kind = existing ? existing.kind : "";
+  p.innerHTML =
+    '<div class="pop-q">Pick the colour first</div>' +
+    '<div class="pop-opts">' +
+      '<button type="button" class="pop-opt green" data-k="green"><span class="mini-hex"></span>AI removes the constraint</button>' +
+      '<button type="button" class="pop-opt orange" data-k="orange"><span class="mini-hex orange"></span>The constraint stays or is new</button>' +
+    "</div>" +
+    '<div class="hp-write" hidden><input class="hp-in" maxlength="60" placeholder="Write it and press Enter" aria-label="The constraint">' +
+    '<div class="hp-count" aria-live="polite"></div><div class="hp-sug"></div><div class="hp-reuse"></div>' +
+    '<div class="hp-row">' + (existing ? '<button type="button" class="hp-del">Remove</button>' : "") + '<button type="button" class="hp-ok">Done</button></div></div>';
+  const inp = p.querySelector(".hp-in"), cnt = p.querySelector(".hp-count"), reuseBox = p.querySelector(".hp-reuse");
+  if (existing) inp.value = existing.label;
+  // a count shows near the limit, so no words are cut without warning
+  const count = ()=>{ const n = inp.value.length; cnt.textContent = n >= 45 ? n + " / 60" : ""; };
+  inp.addEventListener("input", count); count();
+  // constraints of the colour picked that are already on the board, newest first: one constraint can go on several tasks in one click
+  const reuseOf = (k)=>{
+    const out = [], seen = new Set();
+    for (let i = S.constraints.length - 1; i >= 0 && out.length < 4; i--){
+      const c = S.constraints[i];
+      if (c.kind !== k || !c.label || seen.has(c.label.toLowerCase())) continue;
+      seen.add(c.label.toLowerCase()); out.push(c);
+    }
+    return out;
+  };
+  const setKind = (k)=>{
+    kind = k;
+    p.querySelectorAll(".pop-opt").forEach((b)=> b.classList.toggle("on", b.dataset.k === k));
+    p.querySelector(".hp-write").hidden = false;
+    p.querySelector(".hp-sug").innerHTML = MENU[k].map((w)=> '<button type="button" data-sug="' + esc(w) + '">' + esc(w) + "</button>").join("");
+    const reuse = existing ? [] : reuseOf(k);
+    reuseBox.innerHTML = reuse.length ? "<span>Or one already on your board:</span>" + reuse.map((c)=> '<button type="button" data-rl="' + esc(c.label) + '" title="' + esc(c.label) + '"><span class="mini-hex' +
+      (k === "orange" ? " orange" : "") + '"></span><span class="t">' + esc(c.label) + "</span></button>").join("") : "";
+    inp.focus();
+    keepOnScreen(p);
+  };
+  p.querySelectorAll(".pop-opt").forEach((b)=> b.addEventListener("click", ()=> setKind(b.dataset.k)));
+  reuseBox.addEventListener("click", (e)=>{ const b = e.target.closest("[data-rl]"); if (b){ inp.value = b.dataset.rl; closePop(true); } });
+  p.querySelector(".hp-sug").addEventListener("click", (e)=>{ const sg = e.target.closest("[data-sug]"); if (sg){ inp.value = sg.dataset.sug; count(); inp.focus(); } });
+  p._commit = ()=>{
+    const label = inp.value.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!kind || !label) return;
+    if (existing){ existing.label = label; existing.kind = kind; }
+    else S.constraints.push({ id:newId(), label, kind, taskId:owner });
+    changedSoon();
+  };
+  p.querySelector(".hp-ok").addEventListener("click", ()=> closePop(true));
+  inp.addEventListener("keydown", (e)=>{ if (e.key === "Enter"){ e.preventDefault(); closePop(true); } });
+  const del = p.querySelector(".hp-del");
+  if (del) del.addEventListener("click", ()=>{ S.constraints = S.constraints.filter((c)=> c !== existing); closePop(false); changed(); });
+  pop = p;
+  placePop(p, anchor, true);   // beside the hexagon, so its task stays in sight
+  if (kind){ setKind(kind); if (existing) inp.select(); }   // editing: the old words are selected, so typing replaces them
+  else p.querySelector(".pop-opt").focus();
+}
+function openGapMenu(btn, leftId){
+  if (pop && pop._gap === leftId){ closePop(false); return; }
+  closePop(true);
+  btn = document.querySelector('[data-gap="' + CSS.escape(leftId) + '"]') || btn;   // closing a pop-up may have redrawn the board
+  const a = rwById(leftId), b = a && rwAt(a.slot + 1);
+  if (!a || !b) return;
+  const bothAI = a.status === "ai" && b.status === "ai";
+  const p = document.createElement("div"); p.className = "pop"; p._gap = leftId;
+  p.innerHTML =
+    '<div class="pop-q">These two cards, side by side</div><div class="pop-opts">' +
+    '<button type="button" class="pop-opt" data-link="merge"><svg viewBox="0 0 26 12" fill="none" stroke="#000A56" stroke-width="1.6"><rect x="1" y="1" width="24" height="10" rx="5"/></svg><span>Merge into one job<small>One person does both, start to finish, and answers for the result.</small></span></button>' +
+    '<button type="button" class="pop-opt" data-link="chain"' + (bothAI ? "" : " disabled") + ">" + CHAIN_SVG.replace("<svg ", '<svg style="width:26px;height:12px" ') +
+    "<span>Link into an AI chain<small>" + (bothAI ? "One person checks the end result and answers for it." : "Tick AI does on both cards first.") + "</small></span></button></div>";
+  p.addEventListener("click", (e)=>{
+    const o = e.target.closest("[data-link]"); if (!o || o.disabled) return;
+    S.links = S.links.filter((l)=> l.a !== a.id);
+    S.links.push({ a:a.id, b:b.id, t:o.dataset.link });
+    closePop(false); changed();
+    if (o.dataset.link === "merge" && (a.who || "").trim().toLowerCase() !== (b.who || "").trim().toLowerCase()) showToast("One job now: give both cards the same WHO.");
   });
-  procEl.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); procEl.blur(); } });
+  pop = p;
+  btn.setAttribute("aria-expanded", "true");
+  placePop(p, btn);
 }
-// Once both blanks are filled in, a question shows under the card (M.sharpen). Its ? opens an example.
+
+/* ---------------- dragging cards and hexagons, like stickers ----------------
+   A mouse drags a card from anywhere but its controls; a finger drags it by its top line
+   (TASK and the number), so the page still scrolls. A press without a move is a click. */
+let drag = null, lastPointer = "mouse";
+document.addEventListener("pointerdown", (e)=>{ lastPointer = e.pointerType || "mouse"; }, true);
+function onDown(e){
+  if (e.button !== 0) return;
+  const el = e.target.closest("[data-drag]"); if (!el) return;
+  if (e.target.closest("input, button, [contenteditable='true'], .c-tools")) return;
+  if (e.pointerType === "touch" && el.classList.contains("card") && !e.target.closest(".c-head")) return;
+  drag = { el, kind:el.dataset.drag, id: el.dataset.drag === "hex" ? el.dataset.cid : el.dataset.id, x0:e.clientX, y0:e.clientY, started:false, over:null, clone:null };
+  if (e.pointerType !== "touch") e.preventDefault();
+}
+function dropTargetAt(x, y){
+  const hit = document.elementFromPoint(x, y); if (!hit) return null;
+  if (drag.kind === "hex") return hit.closest('[data-drop="hex"]');
+  const s = hit.closest(".slot[data-drop]");
+  if (!s) return null;
+  if (drag.kind === "task" && step === 1) return s.dataset.drop === "today" ? s : null;
+  if (drag.kind === "task" && step === 3) return s.dataset.drop === "rw" ? s : null;
+  if (drag.kind === "rw") return s.dataset.drop === "rw" || (s.dataset.drop === "today" && rwById(drag.id) && s.dataset.tid === rwById(drag.id).src) ? s : null;
+  return null;
+}
+document.addEventListener("pointermove", (e)=>{
+  if (!drag) return;
+  if (!drag.started){
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+    drag.started = true; closePop(true);
+    const r = drag.el.getBoundingClientRect();
+    drag.dx = drag.x0 - r.left; drag.dy = drag.y0 - r.top;
+    const c = drag.el.cloneNode(true); c.classList.add("drag-clone"); c.classList.remove("sel");
+    c.style.width = r.width + "px"; c.style.height = r.height + "px";
+    if (drag.kind === "hex"){ c.style.position = "fixed"; c.style.inset = "auto"; }
+    document.body.append(c); drag.clone = c;
+    drag.el.classList.add("lifted");
+  }
+  e.preventDefault();
+  drag.clone.style.left = (e.clientX - drag.dx) + "px"; drag.clone.style.top = (e.clientY - drag.dy) + "px";
+  const t = dropTargetAt(e.clientX, e.clientY);
+  if (t !== drag.over){ if (drag.over) drag.over.classList.remove("over"); drag.over = t; if (t) t.classList.add("over"); }
+}, { passive:false });
+function endDrag(e){
+  if (!drag) return;
+  const d = drag;
+  if (d.started){
+    if (d.clone) d.clone.remove();
+    d.el.classList.remove("lifted");
+    if (d.over) d.over.classList.remove("over");
+    const target = e && e.type === "pointerup" ? dropTargetAt(e.clientX, e.clientY) : null;
+    // keep the click that ends a drag from opening an editor
+    const swallow = (ev)=>{ ev.stopPropagation(); ev.preventDefault(); };
+    window.addEventListener("click", swallow, { capture:true, once:true });
+    setTimeout(()=> window.removeEventListener("click", swallow, { capture:true }), 0);
+    drag = null;
+    if (target) onDrop(d, target);
+    return;
+  }
+  drag = null;
+  // a press without a move on a hexagon in the tray does nothing; on a board, the click handler opens the editor
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+[board1, board2, board3, document.getElementById("tray")].forEach((b)=> b.addEventListener("pointerdown", onDown));
+function onDrop(d, target){
+  if (d.kind === "hex"){
+    const c = S.constraints.find((x)=> x.id === d.id); if (!c) return;
+    const owner = target.dataset.owner; if (!owner) return;
+    const sitting = target.querySelector(".hex") && S.constraints.find((x)=> x.id === target.querySelector(".hex").dataset.cid);
+    if (sitting === c) return;
+    if (sitting) sitting.taskId = c.taskId;   // swap places
+    c.taskId = owner;
+    changed(); return;
+  }
+  const i = +target.dataset.i;
+  if (d.kind === "task" && step === 1){
+    const from = S.tasks.findIndex((t)=> t.id === d.id); if (from < 0) return;
+    const to = Math.min(i, S.tasks.length - 1); if (to === from) return;
+    const [t] = S.tasks.splice(from, 1); S.tasks.splice(to, 0, t);
+    changed(); return;
+  }
+  if (d.kind === "task" && step === 3){ moveDown(d.id, i); changed(); return; }
+  if (d.kind === "rw"){
+    const r = rwById(d.id); if (!r) return;
+    if (target.dataset.drop === "today"){ removeRw(r.id); changed(); return; }
+    if (r.slot === i) return;
+    const other = rwAt(i);
+    if (other) other.slot = r.slot;
+    r.slot = i;
+    changed();
+  }
+}
+
+/* ================= 5 · REWIRE: THE LINE ================= */
+// Build the line from the mode's template: its words are fixed; {subject}, {not} and {but} become the blue blanks.
+(function buildStatement(){
+  const p = document.getElementById("statement");
+  R.lineParts(M.line).forEach((part)=>{
+    if (part.slot){
+      if (!FIELD[part.slot] && part.slot !== "subject") return;
+      const b = document.createElement("span");
+      b.className = "blank"; b.contentEditable = "true"; b.spellcheck = true;
+      b.dataset.ph = (M.blanks && M.blanks[part.slot]) || "";
+      if (part.slot === "subject"){ b.id = "stmtProc"; b.dataset.auto = "1"; } else b.dataset.field = FIELD[part.slot];
+      p.appendChild(b); return;
+    }
+    let t = part.text;
+    const prev = p.lastChild, pm = t.match(/^[,.;:!?]+/);
+    if (pm && prev && prev.nodeType === 1 && prev.classList.contains("blank")){
+      // punctuation right after a blank: keep the two together
+      const g = document.createElement("span"); g.className = "glue";
+      p.replaceChild(g, prev); g.append(prev, document.createTextNode(pm[0]));
+      t = t.slice(pm[0].length);
+    }
+    if (t) p.appendChild(document.createTextNode(t));
+  });
+})();
 const sharpen = document.getElementById("sharpen");
 (function buildSharpen(){
   if (!M.sharpen){ sharpen.remove(); return; }
@@ -894,41 +1529,60 @@ const sharpen = document.getElementById("sharpen");
     tip.append(q); sharpen.append(tip, ex);
   } else sharpen.append(tip);
 })();
-function updateSharpen(){ if (sharpen.isConnected) sharpen.hidden = !(S.rewire_not && S.rewire_but); }
+function updateSharpen(){ if (sharpen.isConnected) sharpen.classList.toggle("off", !(S.rewire_not && S.rewire_but)); }
 document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{
-  el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.trim(); updateSharpen(); scheduleSave(); });
-  el.addEventListener("keydown",(e)=>{ if (e.key==="Enter"){ e.preventDefault(); el.blur(); } });
+  el.textContent = S[el.dataset.field] || "";
+  el.addEventListener("input", ()=>{ S[el.dataset.field] = el.textContent.replace(/\s+/g, " ").trim(); updateSharpen(); scheduleSave(); });
+  el.addEventListener("keydown", (e)=>{ if (e.key === "Enter"){ e.preventDefault(); el.blur(); } });
+  el.addEventListener("paste", (e)=>{ e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " "); document.execCommand("insertText", false, t); });
 });
-
-// walk the spans so the text brief says exactly what the card says
+// The process in the line (process mode) follows step 1 until someone types in it.
+// S.subject always holds what the card shows, so the Facilitator View matches.
+const procEl = document.getElementById("stmtProc");
+function syncSubject(){ if (procEl && procEl.dataset.auto === "1") S.subject = R.shortSubject(S.processName); }
+if (procEl){
+  // keep the participant's own words; otherwise follow step 1
+  if (S.subject && S.subject.toLowerCase() !== R.shortSubject(S.processName).toLowerCase()){
+    procEl.dataset.auto = "0"; S.subject = R.upperFirst(S.subject); procEl.textContent = S.subject;
+  }
+  procEl.addEventListener("input", ()=>{
+    const t = procEl.textContent.replace(/\s+/g, " ").trim();
+    procEl.dataset.auto = t ? "0" : "1";
+    S.subject = t || R.shortSubject(S.processName); scheduleSave();
+  });
+  procEl.addEventListener("keydown", (e)=>{ if (e.key === "Enter"){ e.preventDefault(); procEl.blur(); } });
+  procEl.addEventListener("blur", ()=>{
+    if (procEl.dataset.auto === "1"){ procEl.textContent = S.subject; return; }
+    const u = R.upperFirst(S.subject);   // the line starts with it
+    if (u !== S.subject){ S.subject = u; procEl.textContent = u; scheduleSave(); }
+  });
+  procEl.addEventListener("paste", (e)=>{ e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text").replace(/\s+/g, " "); document.execCommand("insertText", false, t); });
+}
+function renderFinal(){
+  syncSubject();
+  if (procEl && procEl.dataset.auto === "1" && document.activeElement !== procEl) procEl.textContent = S.subject;
+  updateSharpen();
+}
 function statementText(){
-  const parts = [];
-  const add = (el)=>{
-    if (el.classList.contains("glue")){ [...el.children].forEach(add); return; }
-    const t = el.textContent.trim();
-    parts.push(el.classList.contains("blank") ? (t || "____") : t);
-  };
-  document.querySelectorAll("#statement > span").forEach(add);
-  return parts.join(" ").replace(/\s+([,.])/g, "$1");
+  const val = (slot) => slot === "subject" ? S.subject : S[FIELD[slot]];
+  return R.upperFirst(R.lineParts(M.line).map((p)=> p.slot ? (val(p.slot) || "____") : p.text).join("").replace(/\s+/g, " ").trim());
 }
 async function renderCard(){
   const card = document.getElementById("card");
   card.classList.add("exporting"); document.activeElement && document.activeElement.blur();
-  try { await htmlToImage.toPng(card,{pixelRatio:2}); return await htmlToImage.toPng(card,{pixelRatio:2}); }
+  try { await htmlToImage.toPng(card, { pixelRatio:2 }); return await htmlToImage.toPng(card, { pixelRatio:2 }); }
   finally { card.classList.remove("exporting"); }
 }
 /* Email or download: the same menu, dialog and Power Automate flow as the LTAIS card page.
    The flow emails the card from the IMD mailbox and logs the address (see LTAIS EMAIL-SETUP.md). */
 const menuBtn = document.getElementById("btn-menu"), menu = document.getElementById("menu");
-function setMenu(open){ menu.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); }
-menuBtn.addEventListener("click",(e)=>{ e.stopPropagation(); setMenu(menu.hidden); });
-menu.addEventListener("click",()=>setMenu(false));
-document.addEventListener("click",(e)=>{ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
-document.addEventListener("keydown",(e)=>{ if (e.key==="Escape") setMenu(false); });
-
+function setMenu(open){ menu.hidden = !open; menuBtn.setAttribute("aria-expanded", String(open)); if (open) keepOnScreen(menu); }
+menuBtn.addEventListener("click", (e)=>{ e.stopPropagation(); setMenu(menu.hidden); });
+menu.addEventListener("click", ()=> setMenu(false));
+document.addEventListener("click", (e)=>{ if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", (e)=>{ if (e.key === "Escape") setMenu(false); });
 // Copy, the menu's third option, copies the line as text. The older execCommand route runs first,
-// inside the click, because it also works where the Clipboard API is blocked (some company browsers,
-// pages inside a frame); the API is the backup.
+// inside the click, because it also works where the Clipboard API is blocked; the API is the backup.
 function copyLegacy(text){
   const ta = document.createElement("textarea");
   ta.value = text; ta.setAttribute("readonly", "");
@@ -948,17 +1602,16 @@ document.getElementById("btn-copy").addEventListener("click", async ()=>{
   showToast(ok ? "Line copied ✓" : "Could not copy. Select the line and copy it manually.");
 });
 document.getElementById("btn-download").addEventListener("click", async ()=>{
-  try { const url = await renderCard(); const a=document.createElement("a"); a.download="rewire-card.png"; a.href=url; a.click(); showToast("Card downloaded ✓"); }
-  catch(e){ console.error(e); showToast("Could not generate the image. Try again."); }
+  try { const url = await renderCard(); const a = document.createElement("a"); a.download = "rewire-card.png"; a.href = url; a.click(); showToast("Card downloaded ✓"); }
+  catch(e){ console.error(e); showToast("Could not make the image. Try again."); }
 });
-
 const EMAIL_FLOW_URL = "https://defaultd3113834f50947508faf7c92d55114.9c.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/00/workflows/0e8d1eda82174e97bdbba685fbba3b4c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1B9GycjWEveSukZDZIcr963pR2mLJdC6hi1lwR3PHJU";
 const MAX_EMAILS_PER_VISIT = 3;
 const emailBtn = document.getElementById("btn-email"), dlg = document.getElementById("email-dlg");
 const emailInput = document.getElementById("email-input"), emailErr = document.getElementById("email-err"), sendBtn = document.getElementById("email-send");
 if (EMAIL_FLOW_URL) emailBtn.hidden = false;
-emailBtn.addEventListener("click",()=>{ emailErr.textContent=""; dlg.showModal(); emailInput.focus(); });
-document.getElementById("email-cancel").addEventListener("click",()=>dlg.close());
+emailBtn.addEventListener("click", ()=>{ emailErr.textContent = ""; dlg.showModal(); emailInput.focus(); });
+document.getElementById("email-cancel").addEventListener("click", ()=> dlg.close());
 document.getElementById("email-form").addEventListener("submit", async (e)=>{
   e.preventDefault();
   const email = emailInput.value.trim();
@@ -984,29 +1637,31 @@ document.getElementById("email-form").addEventListener("submit", async (e)=>{
   finally { sendBtn.disabled = false; sendBtn.textContent = "Send"; }
 });
 
-/* ---------------- persistence ---------------- */
+/* ---------------- saving ---------------- */
 let saveTimer;
-function briefData(){ const { linking, mergeMode, mergeSel, ...data } = S; return data; }
-function saveLocal(){ ls.set(LS_STATE, JSON.stringify({ ...briefData(), step })); }
-function scheduleSave(){ saveLocal(); clearTimeout(saveTimer); saveTimer=setTimeout(doSave, 1000); }
+// The Facilitator View of older briefs reads `rebundle`; keep it as a plain list of the Rewired row.
+function rebundleList(){
+  const out = [];
+  [...S.rewired].sort((a, b)=> a.slot - b.slot).forEach((r)=>{
+    const prev = out[out.length - 1];
+    const merged = prev && S.links.some((l)=> l.b === r.id && l.t === "merge" && l.a === prev._last);
+    if (merged){ prev.label += " + " + r.label; prev._last = r.id; }
+    else out.push({ id:r.id, label:r.label, status:r.status || "human", _last:r.id });
+  });
+  return out.map(({ _last, ...x })=> x);
+}
+function briefData(){
+  const { ...data } = S;
+  data.rebundle = rebundleList();
+  return data;
+}
+function saveLocal(){ ls.set(LS_STATE, JSON.stringify({ ...S, step })); }
+function scheduleSave(){ saveLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 1000); }
 async function doSave(){
   if (!window.__saveBrief) return;
   try { await window.__saveBrief(briefData()); } catch(e){ console.warn("save failed", e); }
 }
 
-/* ---------------- draw everything from S (first load or restore) ---------------- */
-nameInput.value = S.processName;
-uid = 1000 + [...S.tasks, ...S.constraints, ...S.rebundle].length;
-if (S.tasks.length || S.constraints.length || S.rebundle.length){ renderTasks(); renderConstraints(); renderRebundle(); }
-document.querySelectorAll("#statement .blank[data-field]").forEach((el)=>{ el.textContent = S[el.dataset.field] || ""; });
-updateSharpen();
-if (procEl){
-  // keep the participant's own wording; otherwise follow step 1
-  const auto = !S.subject || S.subject === R.shortSubject(S.processName);
-  procEl.dataset.auto = auto ? "1" : "0";
-  if (!auto) procEl.textContent = S.subject;
-  syncSubject();
-}
 showStep(savedStep);
 })();
 </script>
@@ -1036,7 +1691,7 @@ if (window.FIREBASE_CONFIG) {
     const id = window.__briefId;
     let warned = false;
     window.__saveBrief = async function (data) {
-      const hasContent = data.processName || (data.tasks&&data.tasks.length) || data.rewire_not || data.rewire_but;
+      const hasContent = data.processName || data.impact || (data.tasks && data.tasks.length) || data.rewire_not || data.rewire_but;
       if (!hasContent) return;
       try { await setDoc(doc(db, COLL, id), { ...data, ts: serverTimestamp() }, { merge: true }); }
       catch (e) { console.warn("brief submit failed", e); if (!warned && String(e.code||e).includes("permission")) { warned=true; console.warn("Firestore rules do not yet allow the '"+COLL+"' collection."); } }

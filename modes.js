@@ -2,45 +2,60 @@
 // To add a mode, add one entry to MODES; ?mode=<key> then selects it, and the
 // Facilitator View's "Participant page" switch lists it.
 // Strings marked "html" may contain markup; all others are plain text.
-// Optional keys (a mode without them keeps the default wording and behaviour):
-//   hint2     html, replaces the step 2 instructions
-//   why       four html strings, steps 1 to 4, behind a ? at the end of the instructions
-//   example   four html strings, steps 1 to 4, shown under the why text in the same panel
-//   sharpen   html; step 5 shows it under the card once both blanks are filled in
-//   sharpenExample  html, behind the ? in that question
 //
-// The step 5 line is a template. Literal text becomes editable text on the
-// card; {subject}, {not} and {but} become the blue blanks. {subject} is the
-// short name from step 1 (process mode); {not} and {but} are saved as
-// rewire_not and rewire_but.
+// The page follows the five workshop prints: 1 Value (the Value card), 2 Unbundle (the task cards),
+// 3 Constraints (the hexagons), 4 Rebundle (the board's Today and Rewired rows), 5 Rewire (the final card).
+//   q1, hint1      step 1 title and instructions
+//   whatLabel      the first line of the value; whatPh its example
+//   pick           html, optional: how to choose the process; the first part of step 1's ? panel
+//   q2             step 2 title
+//   hint2, hint3   instructions of steps 2 and 3 (html)
+//   q4             step 4 title (step 4 has no instructions; its ? sits after the title)
+//   why, example   html, steps 1 to 4, in the panel behind the ?; the page adds its own help for
+//                  steps 1, 3 and 4 between them. An empty string leaves that part out.
+//   sharpen        html; step 5 shows it under the card once both blanks are filled in
+//   sharpenExample html, behind the ? in that question
+//   line           the step 5 line: {subject} is the process from step 1 (it can be edited on the card),
+//                  {not} and {but} become the blanks, saved as rewire_not and rewire_but. A line that
+//                  starts with {subject} gets a capital letter there (upperFirst)
+//   blanks         grey words in an empty blank
+//   fields         labels of three questions older briefs answered; the Facilitator View still shows them
 (function () {
   const MODES = {
     process: {
       label: "Process",
       brand: "IMD / Rewire your process",
-      step1: "1 · Process",
-      q1: "What process are you rewiring?",
-      hint1: "One process, one table. Pick something with a clear trigger and a clear end that runs at least weekly.",
-      placeholder1: "e.g. Customer service, from first contact to resolved case",
+      q1: "Pick a process and describe the value you want to achieve",
+      hint1: "Name an impact a customer or the P&L will notice, where it stands today, where you want it, and by when.",
+      whatLabel: "The process I lead",
+      whatPh: "e.g. Customer service, from first contact to solved case",
+      pick: "<strong>Which process first?</strong> Pick one with a big impact that you can change soon. An early win shows others it works. Look for:" + // html
+        "<ul>" +
+        "<li><strong>Lots of output.</strong> It makes many reports, emails or analyses, so each small saving adds up.</li>" +
+        "<li><strong>Tidy inputs.</strong> The information comes in the same form every time. AI works best with that.</li>" +
+        "<li><strong>A clear standard.</strong> You can say what a good result looks like, so you can teach the AI and, above all, check its work.</li>" +
+        "<li><strong>A process you own.</strong> You decide how it runs, so you can rewire it.</li>" +
+        "</ul>",
+      q2: "Unbundle the process into tasks",
+      hint2: "One card per task, in the order the work happens.", // html
+      hint3: "Click the empty hexagon above a task. Pick the colour first: <strong>green</strong> if AI removes the constraint, <strong>orange</strong> if it stays or is new.", // html
+      q4: "Rebundle the tasks",
       why: [
-        "One process keeps everyone at the table talking about the same work. A clear start and end tells you which tasks belong to it.",
-        "AI takes over tasks one at a time, rarely whole processes. Splitting the process into tasks shows which ones AI could take and which still need people.",
-        "A constraint is what limits the value a process can create: the time a step takes, the trust a customer needs, the rules you must follow. AI removes some constraints, leaves some and creates new ones. The ones that stay or appear show where people still matter.",
-        "Once AI takes some tasks, the process has gaps and leftovers. Rebundling turns what is left into a process that works: merge steps that belong together, drop what is gone, and add the work the new constraints call for."
+        "Your value says what the rewiring is for. Every move on the board has to help reach its TO by its date. How much you use AI is not a value.",
+        "AI takes over tasks one at a time, rarely whole processes. One card per task shows which tasks AI could take and which still need people. Add every task people do, even ones no org chart shows. On each card, write who does it today, then tick who could do it now. Tick AI does only if a quick look at the result is enough. If someone must redo the work to check it, tick AI assists.",
+        "A constraint is the reason a task needs people. AI removes some of these reasons: green. Others stay, or AI brings new ones: orange. To check a hexagon, take the constraint away in your head. The task should then no longer need people. If it still does, look for another constraint.",
+        ""
       ],
       example: [
-        "Customer service, from first contact to resolved case. The next steps follow this example.",
-        "Customer service. <strong>Answer the chat</strong>: AI does. <strong>Log the case</strong>: AI assists. <strong>Call back angry customers</strong>: Human.",
-        "Customer service. Customers waited hours for an answer: <strong>Response time</strong> is eroded. An angry customer still wants a person who listens: <strong>Customer trust</strong> endures. AI now reads customer data: <strong>Privacy</strong> emerges.",
-        "Customer service. <strong>Answer the chat</strong> and <strong>Log the case</strong> merge into one AI task: <strong>Answer and log the chat</strong>. <strong>Call back angry customers</strong> stays with people. A new task covers privacy: <strong>Check what the AI may see</strong>."
+        "",
+        "Customer service. <strong>Answer the chat</strong>: agent, AI does. <strong>Log the case</strong>: agent, AI assists. <strong>Call back angry customers</strong>: senior agent, Human.",
+        "Customer service. <strong>Answer the chat</strong>: Capacity, more chats than agents (green). <strong>Log the case</strong>: Information, the facts sit in four systems (green). <strong>Call back angry customers</strong>: Trust, an angry customer wants a person (orange).",
+        "Customer service. <strong>Answer the chat</strong> and <strong>Log the case</strong> go to AI, side by side, linked into one AI chain: an agent checks the end result and answers for it. <strong>Call back angry customers</strong> moves down with its orange Trust hexagon. A new light blue card covers what AI brings: <strong>Check what the AI may tell customers</strong>."
       ],
-      hint3: "A constraint is not a task. It is what limits the value this process can create. Add one below, then drag the task(s) it sits under onto it, or press <strong>Link</strong> and click them.", // html
-      afterLabel: "After: your rebundled process",
-      counterTail: "in the rebundled process",
-      sharpen: "Could another company use your line unchanged? Then make it more specific.", // html
+      sharpen: "<strong>The swap test:</strong> could another company write your line unchanged? Then make it more specific.", // html
       sharpenExample: "Too general: not <strong>doing admin</strong>, but <strong>serving customers</strong>. Specific: not <strong>answering every chat</strong>, but <strong>calling back every angry customer the same day</strong>.", // html
-      line: "Our {subject} process is not {not}, but {but}.",
-      blanks: { subject: "customer service", not: "automating the chat", but: "caring for our customers well" },
+      line: "{subject} process is not {not}, but {but}.",
+      blanks: { subject: "Customer service", not: "answering every chat", but: "solving it the first time" },
       fields: {
         change: { label: "What we expect to change", ph: "A number, and which direction." },
         know:   { label: "How we will know", ph: "The number that would fall if we are wrong." },
@@ -50,27 +65,27 @@
     job: {
       label: "Job",
       brand: "IMD / Rewire your leadership",
-      step1: "1 · Role",
-      q1: "As a leader, which role are you rewiring?",
-      hint1: "Your own role. Name it in a few words.",
-      placeholder1: "e.g. Team leader",
-      hint2: "Add the tasks that took most of your time last week. <strong>Less is more</strong>: a few big ones beat a long list. Point at a task to choose who could do it: <strong>Human</strong> (only you), <strong>AI assists</strong> or <strong>AI does</strong>. <strong>Double-click</strong> a task to rename it.", // html
+      q1: "Name your role and describe the value you want to achieve",
+      hint1: "Name an impact your team, a customer or the P&L will notice, where it stands today, where you want it, and by when.",
+      whatLabel: "My role",
+      whatPh: "e.g. Team leader",
+      q2: "Unbundle your job into tasks",
+      hint2: "Add the tasks that took most of your time last week, one card each. <strong>Less is more</strong>.", // html
+      hint3: "Click the empty hexagon above a task. Pick the colour first: <strong>green</strong> if AI removes the constraint, <strong>orange</strong> if it stays or is new.", // html
+      q4: "Rebundle your tasks",
       why: [
-        "You rewire one job: your own. Naming it keeps every next step about the work you do each week.",
-        "AI takes over tasks one at a time, rarely whole jobs. Splitting your job into tasks shows which ones AI could take and which still need you.",
-        "Every task is there for a reason: it took a long time, it needed judgment, or someone had to take the blame. If AI removes the reason, the task can go. If the reason stays, or a new one appears, that part of the job stays with you.",
-        "Once AI takes some tasks, what is left no longer fits together. Rebundling turns it back into a job that makes sense: merge tasks that belong together, drop what is gone, and add the new work."
+        "Your value says what rewiring your job is for. Every move on the board has to help reach its TO by its date. How much you use AI is not a value.",
+        "AI takes over tasks one at a time, rarely whole jobs. One card per task shows which tasks AI could take and which still need you. A few big tasks beat a long list. On each card, write who does it today, then tick who could do it now. Tick AI does only if a quick look at the result is enough. If you must redo the work to check it, tick AI assists.",
+        "A constraint is the reason a task needs you. AI removes some of these reasons: green. Others stay, or AI brings new ones: orange. To check a hexagon, take the constraint away in your head. The task should then no longer need you. If it still does, look for another constraint.",
+        ""
       ],
       example: [
-        "Hiring manager. The next steps follow this example.",
-        "Hiring manager. <strong>Read CVs</strong>: AI does. <strong>Write job ads</strong>: AI assists. <strong>Interview the finalists</strong>: Human.",
-        "Hiring manager. Reading 200 CVs used to take a week: <strong>Reading time</strong> is eroded. You still need the one person who fits your team: <strong>Team fit</strong> endures. Every CV now looks polished: <strong>Telling real from polished</strong> emerges.",
-        "Hiring manager. <strong>Read CVs</strong> goes to AI. A new task covers what emerged: <strong>Check what candidates really did</strong>. It belongs with the interviews, so merge them: <strong>Interview the finalists + check what they really did</strong>."
+        "Hiring manager. Impact: new hires who stay. From 6 in 10 still here after a year, to 8 in 10, by December 2027. We will not let AI turn down a candidate without a person's check.",
+        "Hiring manager. <strong>Read CVs</strong>: me, AI does. <strong>Write job ads</strong>: HR, AI assists. <strong>Interview the finalists</strong>: me, Human.",
+        "Hiring manager. <strong>Read CVs</strong>: Capacity, 200 CVs a week (green). <strong>Write job ads</strong>: Language, the ad must sound like us (green). <strong>Interview the finalists</strong>: Accountability, a bad hire comes back to you (orange).",
+        "Hiring manager. <strong>Read CVs</strong> and <strong>Write job ads</strong> go to AI, linked into one AI chain: you check the result and answer for it. A new light blue card covers what AI brings: <strong>Check what candidates really did</strong>, with an orange New cases hexagon. It sits next to the interviews, so you merge the two into one job."
       ],
-      hint3: "For each task, ask: <strong>why does anyone need a person for this?</strong> Write that reason in one or two words and add it below. Mark what AI does to it: <strong>eroded</strong> (the reason is gone), <strong>endures</strong> (it is still there) or <strong>emerges</strong> (it is new, because of AI). Last, press <strong>Link</strong> and click the task it belongs to.", // html
-      afterLabel: "After: your rebundled job",
-      counterTail: "in your rebundled job",
-      sharpen: "Could a leader in another company sign your line unchanged? Then make it more specific.", // html
+      sharpen: "<strong>The swap test:</strong> could a leader in another company write your line unchanged? Then make it more specific.", // html
       sharpenExample: "Too general: not <strong>doing admin</strong>, but <strong>leading people</strong>. Specific: not <strong>reading 200 CVs a week</strong>, but <strong>checking what our finalists really did</strong>.", // html
       line: "As a leader, my job is not {not}, but {but}.",
       blanks: { not: "checking every report", but: "growing my people" },
@@ -95,11 +110,21 @@
     return t.charAt(0).toLowerCase() + t.slice(1);
   }
 
-  // "Customer onboarding, from signed contract to first invoice" -> "customer onboarding";
-  // "Hiring process" -> "hiring", so the line never reads "process process".
+  // Upper-case the first letter, unless the first word has inner capitals, like "eBay":
+  // "customer service" -> "Customer service".
+  function upperFirst(t) {
+    if (!t) return t;
+    const first = t.split(/\s/)[0];
+    if (/^.[^\s]*[A-Z]/.test(first)) return t;
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  // "customer onboarding, from signed contract to first invoice" -> "Customer onboarding";
+  // "Hiring process" -> "Hiring", so a line never reads "process process".
+  // The step 5 line starts with it ({subject}), so it starts with a capital letter.
   function shortSubject(n) {
     n = (n || "").split(/,|;|:|\(|\s[-–—]\s/)[0].trim().replace(/\s+process$/i, "").trim();
-    return lowerFirst(n);
+    return upperFirst(n);
   }
 
   // Split a line template into [{text}|{slot}] parts.
@@ -110,6 +135,11 @@
     });
   }
 
+  // What the board's constraint colours were called before (eroded, endures, emerges)
+  function hexKind(k) {
+    return k === "green" || k === "eroded" ? "green" : k === "orange" || k === "endures" || k === "emerges" ? "orange" : "";
+  }
+
   window.REWIRE = {
     MODES,
     has,
@@ -118,7 +148,9 @@
     SWITCH_HOURS: 24,         // the switch falls back to process mode after this
     mode: modeKey(new URLSearchParams(location.search).get("mode")),
     lowerFirst,
+    upperFirst,
     shortSubject,
-    lineParts
+    lineParts,
+    hexKind
   };
 })();

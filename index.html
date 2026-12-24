@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
-<script src="modes.js?v=2412e"></script>
+<script src="modes.js?v=2412f"></script>
 <script src="firebase-config.js"></script>
 <script>
 // Without ?mode, the Facilitator View's switch decides the mode. Hide the page
@@ -86,8 +86,6 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
   .vb-table th.strong { color:var(--green); }
   .vb-table td { padding:5px 12px 5px 0; vertical-align:top; color:var(--g1); line-height:1.35; }
   .vb-table td:first-child { font-weight:700; font-size:11.5px; color:var(--g2); width:118px; }
-  .vb-wn { font-size:13.5px; color:var(--g1); margin-top:4px; }
-  .vb-wn b { color:var(--navy); }
   @media (max-width:640px){ .vc-face { padding:18px 18px 16px; } .vc-3 { gap:12px; } .vb-table td:first-child { width:80px; } }
 
   /* ---------- the add bar (step 2) ---------- */
@@ -414,8 +412,6 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
           <tr><td>Customer service</td><td>“Every agent gets an AI assistant.”</td><td>“By March 2027, we solve 7 in 10 questions on the first contact, up from 4.”</td></tr>
           <tr><td>Finance</td><td>“Finance becomes AI-first.”</td><td>“By December 2027, customers pay us in 35 days, not 55.”</td></tr>
         </table>
-        <p class="vb-wn"><b>We will not</b> let AI send a large quote without a person’s check.</p>
-        <p class="vb-wn"><b>We will not</b> let AI answer customers until our product data is clean.</p>
       </div>
     </div>
     <div class="vcard">
@@ -427,7 +423,6 @@ if (window.FIREBASE_CONFIG && !new URLSearchParams(location.search).has("mode"))
           <label class="vc-f"><span class="vc-k">To</span><input data-k="vto" maxlength="60" autocomplete="off" placeholder="goal, e.g. 7 in 10"></label>
           <label class="vc-f"><span class="vc-k">By</span><input data-k="vby" maxlength="60" autocomplete="off" placeholder="a date, e.g. March 2027"></label>
         </div>
-        <label class="vc-f"><span class="vc-k">We will not <i>where AI must stop, or what must be ready first</i></span><textarea data-k="willNot" rows="1" maxlength="300"></textarea></label>
       </div>
     </div>
   </section>
@@ -629,7 +624,7 @@ const FIELD = { not:"rewire_not", but:"rewire_but" };
    rewired     the Rewired row: {id, src, label, who, status, slot, isNew}. src is the task it came from;
                a new card (light blue) has none. slot is its place, from the left.
    links       between two cards side by side on the Rewired row: {a, b, t: merge|chain}               */
-const S = { v:2, mode:MODE, processName:"", impact:"", vfrom:"", vto:"", vby:"", willNot:"",
+const S = { v:2, mode:MODE, processName:"", impact:"", vfrom:"", vto:"", vby:"",
   tasks:[], constraints:[], rewired:[], links:[], rewire_not:"", rewire_but:"" };
 // the line names the process (process mode): {subject} follows step 1 until someone types in it
 const HAS_SUBJECT = /\{subject\}/.test(M.line);
@@ -664,7 +659,7 @@ if (!S.processName && params.get("name")) S.processName = params.get("name").tri
 
 function restore(d){
   const str = (v) => typeof v === "string" ? v : "";
-  ["processName","impact","vfrom","vto","vby","willNot","rewire_not","rewire_but"].forEach((k)=>{ S[k] = str(d[k]); });
+  ["processName","impact","vfrom","vto","vby","rewire_not","rewire_but"].forEach((k)=>{ S[k] = str(d[k]); });
   if (HAS_SUBJECT) S.subject = str(d.subject);
   const st = (v) => STATUSES.includes(v) ? v : "";
   S.tasks = arr(d.tasks).filter((t)=> t && t.id).slice(0, 40).map((t)=>({ id:String(t.id), label:str(t.label), who:str(t.who), status:st(t.status), dropped:!!t.dropped }));

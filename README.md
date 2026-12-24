@@ -55,11 +55,11 @@ the step's why (`why` in `modes.js`), the page's own help for the step, and an e
 The examples follow one case: customer service (process mode) and a hiring manager (job mode).
 
 1. **Value.** "Pick a process and describe the value you want to achieve" (job mode: "Name your
-   role…"). The process I lead (or My role), the impact I will create, FROM, TO, BY, and We will
-   not. In process mode the **?** opens with how to pick the process (`pick` in `modes.js`: a big
+   role…"). The process I lead (or My role), the impact I will create, FROM, TO and BY. In process
+   mode the **?** opens with how to pick the process (`pick` in `modes.js`: a big
    impact you can change soon; lots of output, tidy inputs, a clear standard, a process you own),
-   then why the value comes first, weak and strong values for sales, customer service and finance,
-   and two We will not lines.
+   then why the value comes first, and weak and strong values for sales, customer service and
+   finance.
 2. **Unbundle.** "Unbundle the process into tasks" (job mode: "Unbundle your job into tasks";
    `q2` in `modes.js`). Type a task and press Enter; pasting a list adds one card per line (or per
    semicolon). Each card has TASK and its number, WHO does it today (a role or a name; it is up to
@@ -119,7 +119,8 @@ A change made while the mouse button is down (a field losing focus, a pop-up clo
 board only once the button is up, so the click that caused it is never lost.
 
 State autosaves to Firestore (debounced) as people work, so the Facilitator View updates live.
-Each brief saves its `mode`, `v: 2`, the Value card (`impact`, `vfrom`, `vto`, `vby`, `willNot`),
+Each brief saves its `mode`, `v: 2`, the Value card (`impact`, `vfrom`, `vto`, `vby`; older briefs may also hold a `willNot`, which
+nothing shows any more),
 `tasks` (with `who`, `status`, `dropped`), `constraints` (`kind` green or orange, `taskId`),
 `rewired` (with `src`, the task it came from, and `slot`), `links` (merge or chain), and the line
 (`rewire_not`, `rewire_but`, and in process mode `subject`, the process word). It also saves
@@ -138,7 +139,7 @@ Password-gated (`facilitator.html`). Lists every brief live, sorted by semantic 
 the "not" and "but" blanks (the same in-browser MiniLM embedding technique as LTAIS), so the
 sharpest lines come first. Each row also shows a progress line ("Value card · 6 tasks · 5
 constraints · 5 rewired"). Click a brief to open it full-screen: the line large, the impact with
-FROM, TO and BY, We will not, the Today row, the green and orange constraints, and the Rewired row
+FROM, TO and BY, the Today row, the green and orange constraints, and the Rewired row
 (merged cards inside one line, the AI chain between linked cards, new cards in light blue). Cards
 keep the colours of the page: IMD blue for AI does, light blue for AI assists; new cards are pale
 light blue with a dashed edge. Older briefs show their tasks,

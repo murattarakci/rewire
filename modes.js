@@ -80,7 +80,7 @@
         ""
       ],
       example: [
-        "Hiring manager. Impact: new hires who stay. From 6 in 10 still here after a year, to 8 in 10, by December 2027. We will not let AI turn down a candidate without a person's check.",
+        "Hiring manager. Impact: new hires who stay. From 6 in 10 still here after a year, to 8 in 10, by December 2027.",
         "Hiring manager. <strong>Read CVs</strong>: me, AI does. <strong>Write job ads</strong>: HR, AI assists. <strong>Interview the finalists</strong>: me, Human.",
         "Hiring manager. <strong>Read CVs</strong>: Capacity, 200 CVs a week (green). <strong>Write job ads</strong>: Language, the ad must sound like us (green). <strong>Interview the finalists</strong>: Accountability, a bad hire comes back to you (orange).",
         "Hiring manager. <strong>Read CVs</strong> and <strong>Write job ads</strong> go to AI, linked into one AI chain: you check the result and answer for it. A new light blue card covers what AI brings: <strong>Check what candidates really did</strong>, with an orange New cases hexagon. It sits next to the interviews, so you merge the two into one job."

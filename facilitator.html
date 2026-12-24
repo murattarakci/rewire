@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
-<script src="modes.js?v=2412e"></script>
+<script src="modes.js?v=2412f"></script>
 <script src="firebase-config.js"></script>
 <style>
   :root { --navy:#000A56; --blue:#005DC4; --ltblue:#D7EAF7; --ecru:#F5F4EE; --white:#FFFFFF; --sky:#9FE1FF; --orange:#FC6B27; }
@@ -253,7 +253,6 @@ function openBig(b) {
       (t.dropped && !rewired.has(t.id) ? ' title="Dropped"' : "") + ">" + esc(t.label) + (t.who ? ' <span class="who">&middot; ' + esc(t.who) + "</span>" : "") + "</span>").join("");
     F = [
       ["The impact I will create", value, 1],
-      ["We will not", esc(b.willNot || ""), 0],
       ["Today", today || NONE, 1],
       ["Constraints", constraintChips(b) || NONE, 1],
       ["Rewired", rewiredChips(b) || NONE, 1]
